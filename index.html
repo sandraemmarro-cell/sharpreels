@@ -51,7 +51,7 @@
     .reel-top button,.reel-action{background:#090909a8;border:1px solid #ffffff28;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;backdrop-filter:blur(8px)}
     .reel-bottom{position:absolute;bottom:16px;left:16px;right:75px}
     .creator{display:flex;align-items:center;gap:9px;margin-bottom:9px}
-    .avatar{height:36px;width:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#edca6b,#8a6223);color:#1a1407;font-weight:900;border:1px solid #ffde8c}
+    .avatar{height:36px;width:36px;border-radius:50%;display:grid;place-items:center;background-color:#161513;background-size:cover;background-position:center;color:transparent;font-weight:900;border:1px solid #ffde8c}
     .creator-name{font-size:13px;font-weight:750}.creator-handle{font-size:10px;color:#e3dac6}
     .reel-caption{font-size:14px;font-weight:650;line-height:1.4;margin:0 0 8px}
     .audio-line{font-size:10px;color:#d4cbb8}
@@ -87,7 +87,7 @@
     .plan-top{display:flex;justify-content:space-between;align-items:center}.plan-price{font-size:22px;color:var(--gold2);font-weight:850}
     .plan p{font-size:11px;color:var(--muted);line-height:1.5;margin:8px 0 12px}
     .badge{border:1px solid #8d6a26;color:var(--gold2);border-radius:999px;padding:5px 8px;font-size:9px;font-weight:800;letter-spacing:.6px}
-    .profile-hero{text-align:center;padding:22px 16px}.profile-avatar{margin:0 auto 12px;width:76px;height:76px;border-radius:24px;background:linear-gradient(145deg,#f0cd70,#88601c);display:grid;place-items:center;color:#171206;font-size:32px;font-weight:900;border:2px solid #ffdf8a}
+    .profile-hero{text-align:center;padding:22px 16px}.profile-avatar{margin:0 auto 12px;width:76px;height:76px;border-radius:24px;background-color:#161513;background-size:cover;background-position:center;display:grid;place-items:center;color:transparent;font-size:32px;font-weight:900;border:2px solid #ffdf8a}
     .profile-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:17px 0 0;border-top:1px solid var(--line);padding-top:15px}
     .profile-stats strong{display:block;font-size:17px}.profile-stats span{font-size:10px;color:var(--muted)}
     .profile-menu{display:grid;gap:9px}.menu-row{display:flex;align-items:center;gap:11px;padding:13px;border-radius:13px;border:1px solid var(--line);background:#111;text-align:left}
@@ -130,7 +130,7 @@
           <div class="reel-art" id="reelArt"></div>
           <div class="reel-viral" id="viralBadge">✦ VIRAL</div>
           <div class="reel-top"><button aria-label="Share reel" data-action="share">↗</button><button aria-label="More options" data-action="reel-menu">···</button></div>
-          <div class="reel-bottom"><div class="creator"><div class="avatar" id="reelAvatar">S</div><div><div class="creator-name" id="reelCreator">SharpReels Studio</div><div class="creator-handle" id="reelHandle">@sharpreels</div></div><button class="subtle-button" id="followButton" style="padding:7px 11px;font-size:10px">Follow</button></div><p class="reel-caption" id="reelCaption"></p><div class="audio-line">♫ Original audio · SharpReels</div></div>
+          <div class="reel-bottom"><div class="creator"><div class="avatar" id="reelAvatar"></div><div><div class="creator-name" id="reelCreator">SharpReels Studio</div><div class="creator-handle" id="reelHandle">@sharpreels</div></div><button class="subtle-button" id="followButton" style="padding:7px 11px;font-size:10px">Follow</button></div><p class="reel-caption" id="reelCaption"></p><div class="audio-line">♫ Original audio · SharpReels</div></div>
           <div class="reel-actions"><button class="reel-action" id="likeButton" aria-label="Like">♡</button><span class="action-count" id="likeCount"></span><button class="reel-action" data-action="comment" aria-label="Comment">▢</button><span class="action-count">Comment</span><button class="reel-action" data-action="share" aria-label="Share">↗</button><span class="action-count">Share</span></div>
           <div class="reel-progress"><span></span></div>
         </div>
@@ -165,7 +165,7 @@
       </section>
 
       <section class="page" id="page-profile">
-        <div class="card profile-hero"><div class="profile-avatar" id="profileAvatar">S</div><h2 id="profileName" style="margin:0 0 4px">Sharp Creator</h2><div class="muted small" id="profileHandle">@sharpcreator</div><div class="profile-stats"><div><strong id="followersCount">128</strong><span>Followers</span></div><div><strong id="profilePoints">0</strong><span>Points</span></div><div><strong id="myReelsCount">3</strong><span>My Reels</span></div></div></div>
+        <div class="card profile-hero"><div class="profile-avatar" id="profileAvatar" role="img" aria-label="Creator profile photo"></div><h2 id="profileName" style="margin:0 0 4px">Sharp Creator</h2><div class="muted small" id="profileHandle">@sharpcreator</div><div class="profile-stats"><div><strong id="followersCount">128</strong><span>Followers</span></div><div><strong id="profilePoints">0</strong><span>Points</span></div><div><strong id="myReelsCount">3</strong><span>My Reels</span></div></div></div>
         <div class="section-head"><h2>Creator space</h2><button class="text-link" data-action="edit-profile">Edit profile</button></div>
         <div class="profile-menu">
           <button class="menu-row" data-action="my-reels"><span class="coin">▶</span><span>My Reels</span><span class="chev">›</span></button>
@@ -228,21 +228,6 @@
       const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
       const money = value => "₦" + Math.round(value).toLocaleString("en-NG");
       const today = () => new Date().toISOString().slice(0,10);
-      function artwork(kind, label) {
-        const drawings = {
-          cuff:'<ellipse cx="350" cy="425" rx="148" ry="190" fill="none" stroke="#dfb64c" stroke-width="31"/><ellipse cx="350" cy="425" rx="119" ry="160" fill="none" stroke="#f4d988" stroke-opacity=".5" stroke-width="3"/>',
-          headphones:'<path d="M220 420v-48a130 130 0 0 1 260 0v48" fill="none" stroke="#e6bd58" stroke-width="30" stroke-linecap="round"/><rect x="194" y="390" width="76" height="158" rx="34" fill="#c89632"/><rect x="430" y="390" width="76" height="158" rx="34" fill="#c89632"/><path d="M220 418v96m260-96v96" stroke="#f4d988" stroke-width="7"/>',
-          tote:'<path d="M220 338h260l-24 254H244z" fill="#9a7133" stroke="#e7bf63" stroke-width="8"/><path d="M284 360v-72a66 66 0 0 1 132 0v72" fill="none" stroke="#e7bf63" stroke-width="18"/><path d="M300 390h100" stroke="#f4d988" stroke-opacity=".6" stroke-width="5"/>',
-          glow:'<rect x="258" y="347" width="184" height="220" rx="34" fill="#a98954" stroke="#edcf82" stroke-width="7"/><rect x="292" y="290" width="116" height="67" rx="9" fill="#d6b866"/><path d="M278 435h144" stroke="#f6e5b6" stroke-width="5"/><circle cx="350" cy="477" r="22" fill="#e5b84b" fill-opacity=".7"/>',
-          watch:'<path d="M310 220h80l25 150H285zM285 530h130l-25 150h-80z" fill="#b58b3d" stroke="#e8c66f" stroke-width="7"/><circle cx="350" cy="450" r="116" fill="#151410" stroke="#e5b84b" stroke-width="18"/><circle cx="350" cy="450" r="91" fill="none" stroke="#e9d18e" stroke-opacity=".6" stroke-width="3"/><path d="M350 450v-57m0 57 47 27" stroke="#f2d580" stroke-width="9" stroke-linecap="round"/>',
-          phone:'<rect x="272" y="215" width="156" height="408" rx="32" fill="#171715" stroke="#d7ad4e" stroke-width="10"/><rect x="287" y="247" width="126" height="334" rx="20" fill="#332713"/><circle cx="350" cy="275" r="9" fill="#e6be5e"/><path d="M307 501 350 416l43 85z" fill="#e5b84b" fill-opacity=".82"/>',
-          lipstick:'<path d="M296 430h108v181H296z" fill="#aa803a" stroke="#e9ca79" stroke-width="7"/><path d="M309 430v-135h82v135z" fill="#9a1830" stroke="#e9ca79" stroke-width="6"/><path d="M309 295 335 240h30l26 55z" fill="#b93b4d"/><path d="M282 432h136" stroke="#f5e3ae" stroke-width="10"/>',
-          earrings:'<circle cx="286" cy="335" r="17" fill="#f0cf79"/><circle cx="414" cy="335" r="17" fill="#f0cf79"/><path d="M286 355v42m128-42v42" stroke="#dfb64c" stroke-width="10"/><path d="M286 390c-76 115 75 172 0 208m128-208c76 115-75 172 0 208" fill="none" stroke="#e5b84b" stroke-width="17"/><circle cx="286" cy="601" r="13" fill="#f4d988"/><circle cx="414" cy="601" r="13" fill="#f4d988"/>',
-          reel:'<path d="M120 540c54-206 207-304 458-294M140 628c98-111 211-157 398-135" fill="none" stroke="#e5b84b" stroke-opacity=".6" stroke-width="3"/><circle cx="410" cy="385" r="156" fill="#e5b84b" fill-opacity=".08" stroke="#f0ce78" stroke-opacity=".8" stroke-width="2"/><path d="m373 310 130 75-130 75z" fill="#e5b84b"/><circle cx="410" cy="385" r="174" fill="none" stroke="#e5b84b" stroke-opacity=".17" stroke-width="24"/>'
-        };
-        const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 900"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#30240f"/><stop offset=".52" stop-color="#171613"/><stop offset="1" stop-color="#070707"/></linearGradient><radialGradient id="light"><stop stop-color="#e5b84b" stop-opacity=".25"/><stop offset="1" stop-color="#e5b84b" stop-opacity="0"/></radialGradient></defs><rect width="700" height="900" fill="url(#bg)"/><circle cx="520" cy="300" r="300" fill="url(#light)"/><path d="M0 720 700 580M0 760 700 620" stroke="#e5b84b" stroke-opacity=".08" stroke-width="2"/>${drawings[kind]||drawings.reel}<text x="38" y="794" fill="#f2d98e" font-family="Arial,sans-serif" font-size="18" letter-spacing="5">${escapeHTML(label.slice(0,28)).toUpperCase()}</text><text x="38" y="832" fill="#aa9d7d" font-family="Arial,sans-serif" font-size="11" letter-spacing="4">SHARPREELS  ·  SELECTED</text></svg>`;
-        return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
-      }
       function toast(message) {
         const node = $("#toast"); node.textContent = message; node.classList.add("show");
         clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove("show"), 2500);
@@ -255,26 +240,27 @@
         if (page === "admin") renderAdmin();
       }
       const products = [
-        {name:"Sculpted Gold Cuff",category:"Fashion",price:38000,old:46000,seller:"Luxe by Nneka",image:artwork("cuff","LUXE / 01")},
-        {name:"Studio Wireless Headphones",category:"Phones",price:72500,old:89000,seller:"The Plug NG",image:artwork("headphones","STUDIO / SOUND")},
-        {name:"Everyday Leather Tote",category:"Fashion",price:46500,old:52000,seller:"Atelier Lagos",image:artwork("tote","ATELIER / 02")},
-        {name:"Aura Glow Skin Set",category:"Beauty",price:24500,old:31000,seller:"Glow House",image:artwork("glow","AURA / GLOW")},
-        {name:"Classic Timepiece",category:"Accessories",price:56000,old:65000,seller:"Time & Form",image:artwork("watch","TIME / FORM")},
-        {name:"Pocket Creator Phone",category:"Phones",price:185000,old:210000,seller:"Mobile District",image:artwork("phone","POCKET / PRO")},
-        {name:"Velvet Matte Lip Set",category:"Beauty",price:17800,old:22000,seller:"Satin Beauty",image:artwork("lipstick","SATIN / MATTE")},
-        {name:"Gold Arc Earrings",category:"Accessories",price:21500,old:27000,seller:"Nola Studio",image:artwork("earrings","NOLA / ARC")}
+        {name:"Sculpted Gold Cuff",category:"Fashion",price:38000,old:46000,seller:"Luxe by Nneka",image:"https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=700&q=82"},
+        {name:"Studio Wireless Headphones",category:"Phones",price:72500,old:89000,seller:"The Plug NG",image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=82"},
+        {name:"Everyday Leather Tote",category:"Fashion",price:46500,old:52000,seller:"Atelier Lagos",image:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=82"},
+        {name:"Aura Glow Skin Set",category:"Beauty",price:24500,old:31000,seller:"Glow House",image:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=82"},
+        {name:"Signature Gold Sneakers",category:"Fashion",price:56000,old:65000,seller:"Time & Form",image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=82"},
+        {name:"Pocket Creator Phone",category:"Phones",price:185000,old:210000,seller:"Mobile District",image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=82"},
+        {name:"Velvet Matte Lip Set",category:"Beauty",price:17800,old:22000,seller:"Satin Beauty",image:"https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=700&q=82"},
+        {name:"Gold Arc Earrings",category:"Accessories",price:21500,old:27000,seller:"Nola Studio",image:"https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=700&q=82"}
       ];
       const reels = [
-        {creator:"SharpReels Studio",handle:"@sharpreels",caption:"Golden hour, Lagos edition ✨ A little light, a lot of style.",image:artwork("reel","LAGOS / AFTER HOURS"),viral:true,likes:"2.4k"},
-        {creator:"Mimi Creates",handle:"@mimicreates",caption:"The details make the outfit. Made it, styled it, wore it out. ✨",image:artwork("reel","STYLE / IN MOTION"),viral:false,likes:"847"},
-        {creator:"Chidi Visuals",handle:"@chidivisuals",caption:"A quiet morning and a fresh point of view. What are you creating today?",image:artwork("reel","FIND YOUR FOCUS"),viral:true,likes:"1.8k"}
+        {creator:"Nneka in Lagos",handle:"@nneka.creates",caption:"Golden hour, Lagos edition ✨ A little light, a lot of style.",image:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1000&q=88",avatar:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=85",viral:true,likes:"2.4k"},
+        {creator:"Mimi Creates",handle:"@mimicreates",caption:"The details make the outfit. Made it, styled it, wore it out. ✨",image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=88",avatar:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=120&h=120&q=85",viral:false,likes:"847"},
+        {creator:"Chidi Visuals",handle:"@chidivisuals",caption:"A quiet morning and a fresh point of view. What are you creating today?",image:"https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1000&q=88",avatar:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=85",viral:true,likes:"1.8k"}
       ];
       function renderReel() {
         const prioritized = [...reels].sort((first, second) => Number(second.viral) - Number(first.viral));
         const reel = prioritized[state.activeReel % prioritized.length];
         $("#reelArt").style.backgroundImage = `linear-gradient(180deg,#17140b22,#0002),url("${reel.image}")`;
         $("#reelCreator").textContent = reel.creator; $("#reelHandle").textContent = reel.handle;
-        $("#reelCaption").textContent = reel.caption; $("#reelAvatar").textContent = reel.creator[0];
+        $("#reelCaption").textContent = reel.caption; $("#reelAvatar").style.backgroundImage = `url("${reel.avatar}")`;
+        $("#reelAvatar").setAttribute("aria-label",`${reel.creator} profile photo`);
         $("#viralBadge").style.display = reel.viral ? "block" : "none";
         $("#likeCount").textContent = reel.likes; $("#likeButton").classList.toggle("liked", state.liked);
         $("#likeButton").textContent = state.liked ? "♥" : "♡";
@@ -284,7 +270,7 @@
         const categories = ["All","Fashion","Phones","Accessories","Beauty"];
         $("#marketCategories").innerHTML = categories.map(name => `<button class="category ${state.category===name?"active":""}" data-category="${name}">${name}</button>`).join("");
         const visible = products.concat(state.listings || []).filter(product => state.category === "All" || product.category === state.category);
-        $("#productGrid").innerHTML = visible.map(product => `<article class="card product"><div class="product-image" style="background-image:url('${product.image}')"></div><div class="product-info"><h3>${escapeHTML(product.name)}</h3><div><span class="price">${money(product.price)}</span><span class="old-price">${money(product.old)}</span></div><div class="seller">by ${escapeHTML(product.seller)}</div><div class="product-buttons"><button class="gold-button" data-buy="${escapeHTML(product.name)}">Buy now</button><button class="outline-button" data-message="${escapeHTML(product.seller)}" aria-label="Message seller">✉</button></div></div></article>`).join("");
+        $("#productGrid").innerHTML = visible.map(product => `<article class="card product"><div class="product-image" role="img" aria-label="${escapeHTML(product.name)} photo" style="background-image:url('${product.image}')"></div><div class="product-info"><h3>${escapeHTML(product.name)}</h3><div><span class="price">${money(product.price)}</span><span class="old-price">${money(product.old)}</span></div><div class="seller">by ${escapeHTML(product.seller)}</div><div class="product-buttons"><button class="gold-button" data-buy="${escapeHTML(product.name)}">Buy now</button><button class="outline-button" data-message="${escapeHTML(product.seller)}" aria-label="Message seller">✉</button></div></div></article>`).join("");
       }
       const plans = [{name:"Basic",price:5000,description:"A clean boost for your next reel.",tag:"START HERE"},{name:"Viral",price:7000,description:"Priority placement and a gold VIRAL badge.",tag:"MOST LOVED"},{name:"Mega",price:15000,description:"Maximum reach for your biggest moment.",tag:"BIG IMPACT"}];
       function renderPlans() {
@@ -297,7 +283,8 @@
         $("#earnBalance").textContent = state.points.toLocaleString();
         $("#profilePoints").textContent = state.points.toLocaleString();
         $("#profileName").textContent = state.name; $("#profileHandle").textContent = state.handle;
-        $("#greetingName").textContent = state.name.split(" ")[0].toUpperCase(); $("#profileAvatar").textContent = state.name[0].toUpperCase();
+        $("#greetingName").textContent = state.name.split(" ")[0].toUpperCase();
+        $("#profileAvatar").style.backgroundImage = 'url("https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=240&h=240&q=85")';
         $("#followersCount").textContent = state.followers.toLocaleString(); $("#myReelsCount").textContent = state.reels;
         renderReel(); renderMarket(); renderPlans();
         if ($("#page-admin").classList.contains("active")) renderAdmin();
@@ -337,7 +324,7 @@
       }
       function createPost() {
         modal("Create a reel", `<form id="postForm"><div class="field"><label for="postCaption">Your caption</label><textarea id="postCaption" required maxlength="220" placeholder="What are you sharing with the world?"></textarea></div><button type="button" class="subtle-button wide" data-ai-draft="caption">✦ Write with AI</button><button class="gold-button wide" type="submit" style="margin-top:10px">Post reel</button></form>`);
-        $("#postForm").addEventListener("submit", event=>{event.preventDefault();const caption=$("#postCaption").value.trim();if(!caption)return;        reels.unshift({creator:state.name,handle:state.handle,caption,image:artwork("reel","NEW CREATOR REEL"),viral:false,likes:"0"});state.activeReel=0;state.reels++;save();closeModal();go("home");toast("Your reel is live in this demo.");});
+        $("#postForm").addEventListener("submit", event=>{event.preventDefault();const caption=$("#postCaption").value.trim();if(!caption)return;reels.unshift({creator:state.name,handle:state.handle,caption,image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=88",avatar:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=120&h=120&q=85",viral:false,likes:"0"});state.activeReel=0;state.reels++;save();closeModal();go("home");toast("Your reel is live in this demo.");});
         $("[data-ai-draft]").addEventListener("click",()=>{const input=$("#postCaption");input.value=aiDraft("caption",input.value);});
       }
       function aiDraft(type, prompt) {
@@ -381,7 +368,7 @@
               $("#listingAI").addEventListener("click",()=>{$("#listingForm [name=description]").value=aiDraft("product",$("#listingForm [name=name]").value||"your product");});
               $("#listingForm").addEventListener("submit",ev=>{
                 ev.preventDefault();const data=new FormData(ev.currentTarget),amount=Number(data.get("price"));if(!amount)return;const fee=Math.round(amount*.05);
-                state.listings.unshift({name:String(data.get("name")).trim(),category:"Fashion",price:amount,old:amount,seller:state.name,description:String(data.get("description")).trim(),image:artwork("reel","CREATOR LISTING")});save();closeModal();
+                state.listings.unshift({name:String(data.get("name")).trim(),category:"Fashion",price:amount,old:amount,seller:state.name,description:String(data.get("description")).trim(),image:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=82"});save();closeModal();
                 modal("Listing saved",`<div class="notice">“${escapeHTML(data.get("name"))}” has been saved locally.<br>Sale price: ${money(amount)}<br>SharpReels 5% commission: ${money(fee)}<br>Seller payout: ${money(amount-fee)}</div><button class="gold-button wide" style="margin-top:13px" id="finishListing">Done</button>`);
                 $("#finishListing").addEventListener("click",closeModal);
               });
