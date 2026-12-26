@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#080808">
+  <meta name="theme-color" content="#000000">
   <meta name="description" content="SharpReels — post, watch, earn, sell and advertise.">
   <title>SharpReels — Watch. Earn. Repeat.</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080808'/%3E%3Cpath d='M44 12H24L14 25l18 7-13 7h22L51 26l-18-7z' fill='%23e5b84b'/%3E%3Cpath d='m30 24 12 8-12 8z' fill='%23080808'/%3E%3C/svg%3E">
-  <link rel="manifest" id="app-manifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
   <style>
     :root{color-scheme:dark;--bg:#080808;--panel:#111110;--panel2:#171614;--gold:#e5b84b;--gold2:#f5d785;--muted:#a6a093;--line:#28251e;--white:#f7f4ec;--danger:#bd8953}
     *{box-sizing:border-box}
@@ -407,10 +408,10 @@
       $("#modalBackdrop").addEventListener("click",event=>{if(event.target===$("#modalBackdrop"))closeModal();});
       document.addEventListener("keydown",event=>{if(event.key==="Escape")closeModal();if(event.key==="ArrowDown"&&$("#page-home").classList.contains("active")){state.activeReel=(state.activeReel+1)%reels.length;save();}});
       window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();window.deferredInstallPrompt=event;});
-      const appIcon="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23080808'/%3E%3Cpath d='M142 32H73L45 76l62 24-45 20h70l35-42-61-23z' fill='%23e5b84b'/%3E%3Cpath d='m81 70 42 28-42 28z' fill='%23080808'/%3E%3C/svg%3E";
-      const manifest={name:"SharpReels",short_name:"SharpReels",description:"Post, watch, earn, sell and advertise.",start_url:".",display:"standalone",background_color:"#080808",theme_color:"#080808",icons:[{src:appIcon,sizes:"192x192",type:"image/svg+xml",purpose:"any maskable"},{src:appIcon,sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"}]};
-      const manifestBlob=new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"});
-      $("#app-manifest").href=URL.createObjectURL(manifestBlob);
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./service-worker.js", {scope:"./"})
+          .catch(error => console.error("SharpReels service worker registration failed.", error));
+      }
       render();
       if(state.lastLogin!==today()) { state.lastLogin=today(); state.points+=10; state.notifications.unshift({text:"+10 points · Login bonus",date:today()}); save(); }
       if(state.lastCheckin===today()) $("#checkinButton").textContent="Claimed today";
