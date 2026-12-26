@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="SharpReels — post, watch, earn, sell and advertise.">
+  <title>SharpReels — Watch. Earn. Repeat.</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080808'/%3E%3Cpath d='M44 12H24L14 25l18 7-13 7h22L51 26l-18-7z' fill='%23e5b84b'/%3E%3Cpath d='m30 24 12 8-12 8z' fill='%23080808'/%3E%3C/svg%3E">
+  <link rel="manifest" id="app-manifest">
+  <style>
+    :root{color-scheme:dark;--bg:#080808;--panel:#111110;--panel2:#171614;--gold:#e5b84b;--gold2:#f5d785;--muted:#a6a093;--line:#28251e;--white:#f7f4ec;--danger:#bd8953}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body{min-height:100dvh}
+    button,input,textarea,select{font:inherit}
+    button{color:inherit;cursor:pointer}
+    button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    .app{min-height:100dvh;max-width:520px;margin:0 auto;position:relative;background:radial-gradient(ellipse at 50% -12%,#302714 0%,#11100d 28%,var(--bg) 62%);overflow:hidden}
+    .topbar{height:68px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:5;border-bottom:1px solid #ffffff0c;background:#080808d9;backdrop-filter:blur(16px)}
+    .brand{border:0;background:none;display:flex;align-items:center;gap:10px;padding:0;text-align:left}
+    .logo{height:38px;width:38px;border:1px solid #9a742a;border-radius:12px;background:linear-gradient(145deg,#201a0d,#090909);display:grid;place-items:center;box-shadow:0 0 20px #e5b84b20}
+    .logo svg{width:27px;height:27px}
+    .brand-name{font-size:17px;font-weight:850;letter-spacing:.3px}.brand-name span{color:var(--gold)}
+    .tagline{font-size:9px;color:var(--muted);letter-spacing:1.25px;margin-top:2px}
+    .top-actions{display:flex;align-items:center;gap:8px}
+    .icon-button{height:38px;width:38px;border:1px solid var(--line);border-radius:50%;background:#111;display:grid;place-items:center;color:var(--gold);font-size:16px}
+    .balance-chip{padding:8px 11px;border:1px solid #75591e;border-radius:999px;background:#211a0c;color:var(--gold2);font-size:12px;font-weight:750;white-space:nowrap}
+    main{padding:16px 16px 100px;min-height:calc(100dvh - 68px)}
+    .page{display:none;animation:appear .22s ease}.page.active{display:block}
+    @keyframes appear{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+    .eyebrow{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+    h1,h2,h3,p{margin-top:0}h1{font-size:28px;line-height:1.12;letter-spacing:-.6px;margin:8px 0}h2{font-size:21px;letter-spacing:-.3px;margin:6px 0 14px}h3{font-size:14px;margin:0 0 6px}
+    .muted{color:var(--muted)}.small{font-size:12px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:22px 0 12px}
+    .section-head h2{margin:0}.text-link{color:var(--gold2);border:0;background:none;font-size:12px;padding:6px}
+    .gold-button,.subtle-button,.outline-button{border-radius:12px;padding:12px 15px;font-weight:750;border:1px solid transparent;transition:transform .15s,filter .15s}
+    .gold-button{background:linear-gradient(135deg,#f1d17c,#d3a537);color:#151108;box-shadow:0 5px 16px #d1a34422}
+    .subtle-button{background:#1c180f;color:var(--gold2);border-color:#4f3d1b}
+    .outline-button{background:#0e0e0d;color:var(--white);border-color:#37332a}
+    .gold-button:hover,.subtle-button:hover,.outline-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .wide{width:100%}.button-row{display:flex;gap:9px}.button-row>*{flex:1}
+    .card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#171614,#0e0e0d);padding:16px}
+    .home-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .hello{font-size:12px;color:var(--muted)}.hello strong{color:var(--white);font-size:15px}
+    .reel{height:min(66dvh,650px);min-height:430px;border-radius:23px;position:relative;overflow:hidden;background:#191613;isolation:isolate;border:1px solid #5d4a24}
+    .reel::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0007 0%,transparent 27%,transparent 47%,#000d 100%);z-index:-1}
+    .reel-art{position:absolute;inset:0;background-size:cover;background-position:center;z-index:-2;transition:background-image .2s}
+    .reel-viral{position:absolute;top:15px;left:15px;background:linear-gradient(120deg,#f5d785,#d4a43a);color:#191307;font-size:10px;font-weight:900;letter-spacing:1.1px;padding:7px 10px;border-radius:7px;box-shadow:0 3px 14px #0007}
+    .reel-top{position:absolute;top:16px;right:15px;display:flex;gap:8px}
+    .reel-top button,.reel-action{background:#090909a8;border:1px solid #ffffff28;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;backdrop-filter:blur(8px)}
+    .reel-bottom{position:absolute;bottom:16px;left:16px;right:75px}
+    .creator{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+    .avatar{height:36px;width:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#edca6b,#8a6223);color:#1a1407;font-weight:900;border:1px solid #ffde8c}
+    .creator-name{font-size:13px;font-weight:750}.creator-handle{font-size:10px;color:#e3dac6}
+    .reel-caption{font-size:14px;font-weight:650;line-height:1.4;margin:0 0 8px}
+    .audio-line{font-size:10px;color:#d4cbb8}
+    .reel-actions{position:absolute;right:13px;bottom:23px;display:flex;flex-direction:column;gap:14px;align-items:center}
+    .reel-action{width:43px;height:43px;color:var(--white);font-size:17px}
+    .reel-action.liked{color:#f2ca68}.action-count{font-size:9px;margin-top:-12px;text-shadow:0 1px 5px #000}
+    .reel-progress{position:absolute;left:15px;right:15px;bottom:8px;height:2px;background:#ffffff42;border-radius:2px}.reel-progress span{display:block;height:100%;width:36%;background:var(--gold)}
+    .earn-strip{display:flex;align-items:center;gap:12px;margin-top:15px;padding:14px;border:1px solid #4b3b1c;border-radius:15px;background:linear-gradient(100deg,#211b0f,#13110c)}
+    .coin{height:37px;width:37px;border-radius:12px;background:#382a10;display:grid;place-items:center;color:var(--gold);font-size:18px}
+    .earn-strip div:nth-child(2){flex:1}.earn-strip strong{font-size:13px}.earn-strip p{font-size:10px;color:var(--muted);margin:3px 0 0}.earn-strip .subtle-button{padding:9px 11px;font-size:11px}
+    .nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);padding:9px 9px max(10px,env(safe-area-inset-bottom));background:#0a0a09ed;backdrop-filter:blur(16px);border-top:1px solid #ffffff13;display:grid;grid-template-columns:repeat(5,1fr)}
+    .nav-item{border:0;background:none;color:#898579;display:grid;justify-items:center;gap:4px;padding:5px 0;font-size:9px;font-weight:650}
+    .nav-item .nav-icon{font-size:18px;line-height:20px}.nav-item.active{color:var(--gold2)}.nav-item.active .nav-icon{filter:drop-shadow(0 0 7px #e5b84b55)}
+    .balance-hero{padding:20px;border-radius:20px;border:1px solid #5e4a22;background:radial-gradient(ellipse at 100% 0%,#4b361655,transparent 50%),linear-gradient(140deg,#1c190f,#10100e)}
+    .balance-number{font-size:34px;font-weight:850;letter-spacing:-1.2px;color:var(--gold2);margin:8px 0 4px}.balance-number small{font-size:14px;color:var(--muted);letter-spacing:0}
+    .earn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+    .earn-card{border:1px solid var(--line);background:#111;padding:14px;border-radius:16px;min-height:140px;display:flex;flex-direction:column}
+    .earn-card .coin{margin-bottom:11px}.earn-card p{font-size:11px;color:var(--muted);line-height:1.4;margin:4px 0 12px;flex:1}.earn-card button{font-size:11px;padding:9px}
+    .market-cats{display:flex;gap:8px;overflow:auto;padding:1px 0 10px;scrollbar-width:none}.market-cats::-webkit-scrollbar{display:none}
+    .category{flex:none;border-radius:999px;padding:9px 13px;background:#121211;border:1px solid #302e27;color:#bbb4a3;font-size:11px}
+    .category.active{background:#2b220f;border-color:#9c752b;color:var(--gold2)}
+    .product-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .product{padding:0;overflow:hidden}
+    .product-image{height:145px;background-size:cover;background-position:center;position:relative}
+    .product-image::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#0008)}
+    .product-info{padding:11px}.product-info h3{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .price{font-size:14px;font-weight:800;color:var(--gold2)}.old-price{font-size:10px;color:#898579;text-decoration:line-through;margin-left:5px}
+    .seller{font-size:9px;color:var(--muted);margin:5px 0 10px}
+    .product-buttons{display:grid;grid-template-columns:1fr auto;gap:6px}.product-buttons button{padding:9px 7px;font-size:10px}
+    .plan-grid{display:grid;gap:11px}
+    .plan{position:relative;padding:16px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(135deg,#181714,#10100e)}
+    .plan.featured{border-color:#98742d;box-shadow:inset 0 0 30px #e5b84b0a}
+    .plan-top{display:flex;justify-content:space-between;align-items:center}.plan-price{font-size:22px;color:var(--gold2);font-weight:850}
+    .plan p{font-size:11px;color:var(--muted);line-height:1.5;margin:8px 0 12px}
+    .badge{border:1px solid #8d6a26;color:var(--gold2);border-radius:999px;padding:5px 8px;font-size:9px;font-weight:800;letter-spacing:.6px}
+    .profile-hero{text-align:center;padding:22px 16px}.profile-avatar{margin:0 auto 12px;width:76px;height:76px;border-radius:24px;background:linear-gradient(145deg,#f0cd70,#88601c);display:grid;place-items:center;color:#171206;font-size:32px;font-weight:900;border:2px solid #ffdf8a}
+    .profile-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:17px 0 0;border-top:1px solid var(--line);padding-top:15px}
+    .profile-stats strong{display:block;font-size:17px}.profile-stats span{font-size:10px;color:var(--muted)}
+    .profile-menu{display:grid;gap:9px}.menu-row{display:flex;align-items:center;gap:11px;padding:13px;border-radius:13px;border:1px solid var(--line);background:#111;text-align:left}
+    .menu-row span:nth-child(2){flex:1;font-size:12px;font-weight:650}.menu-row .chev{color:var(--muted)}
+    .empty-state{text-align:center;padding:32px 15px;color:var(--muted);font-size:12px}
+    .admin-hide{display:none!important}
+    .admin-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi{background:#111;border:1px solid var(--line);border-radius:14px;padding:14px}.kpi span{font-size:10px;color:var(--muted)}.kpi strong{display:block;margin-top:7px;color:var(--gold2);font-size:19px}
+    .request-list{display:grid;gap:9px}.request{padding:12px;border:1px solid var(--line);border-radius:13px;background:#111;display:flex;gap:10px;align-items:center}.request div{flex:1}.request strong{font-size:12px}.request small{display:block;color:var(--muted);margin-top:4px;font-size:10px}
+    .status{font-size:9px;color:var(--gold2);border:1px solid #75591e;border-radius:99px;padding:5px 7px;white-space:nowrap}
+    .ai-fab{position:fixed;z-index:9;bottom:92px;right:max(17px,calc((100vw - 520px)/2 + 17px));width:52px;height:52px;border-radius:18px;border:1px solid #a78236;background:linear-gradient(145deg,#f1d17c,#d3a537);color:#171206;box-shadow:0 6px 25px #0009;font-weight:950;font-size:15px}
+    .modal-backdrop{position:fixed;inset:0;z-index:30;background:#000b;display:none;align-items:flex-end;justify-content:center;padding:12px}
+    .modal-backdrop.open{display:flex}.modal{width:min(520px,100%);max-height:88dvh;overflow:auto;border:1px solid #514326;border-radius:22px 22px 16px 16px;background:#121211;padding:20px;box-shadow:0 20px 60px #000}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.modal-head h2{font-size:18px;margin:0}
+    .close{width:32px;height:32px;border:1px solid var(--line);background:#181816;border-radius:50%;font-size:18px}
+    .field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;color:#c4bdad}.field input,.field textarea,.field select{width:100%;background:#090909;border:1px solid #39352c;border-radius:10px;color:var(--white);padding:12px;font-size:13px}.field textarea{min-height:90px;resize:vertical}
+    .notice{padding:11px;border:1px solid #3a3323;border-radius:11px;background:#1b180f;color:#c6b98e;font-size:11px;line-height:1.5}
+    .chat-log{height:210px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px;background:#0a0a09;border:1px solid var(--line);border-radius:12px}
+    .chat-bubble{max-width:88%;padding:9px 11px;border-radius:12px;background:#201d16;font-size:12px;line-height:1.5;white-space:pre-wrap}.chat-bubble.user{align-self:flex-end;background:#392d15;color:#f2d98e}
+    .chat-form{display:flex;gap:7px;margin-top:9px}.chat-form input{flex:1;min-width:0;background:#090909;border:1px solid #39352c;border-radius:11px;padding:11px;color:var(--white);font-size:12px}
+    .toast{position:fixed;z-index:50;left:50%;bottom:90px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#201b10;border:1px solid #75591e;color:var(--gold2);padding:11px 15px;border-radius:999px;font-size:11px;box-shadow:0 8px 22px #0009;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .install-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+    @media(min-width:700px){body{background:#030303}.app{border-left:1px solid #15140f;border-right:1px solid #15140f;min-height:100dvh;box-shadow:0 0 80px #000}.reel{height:min(70dvh,700px)}}
+    @media(max-width:360px){main{padding-left:12px;padding-right:12px}.topbar{padding:0 13px}.reel{min-height:400px}.earn-strip{padding:11px}.balance-chip{font-size:10px;padding:7px 8px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="brand" id="brandButton" aria-label="SharpReels home">
+        <span class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M26.8 5H14L6 15l12 4.5-9 5.5h14.7L30 15.6l-11.6-4.4z" fill="#e5b84b"/><path d="m16 13 8 5-8 5z" fill="#111"/></svg></span>
+        <span><span class="brand-name">Sharp<span>Reels</span></span><span class="tagline">POST · WATCH · EARN · SELL</span></span>
+      </button>
+      <div class="top-actions"><span class="balance-chip" id="topBalance">✦ 0 pts</span><button class="icon-button" id="notificationsButton" aria-label="Notifications">♧</button></div>
+    </header>
+
+    <main>
+      <section class="page active" id="page-home">
+        <div class="home-head"><div><div class="hello">GOOD EVENING, <strong id="greetingName">CREATOR</strong></div><div class="eyebrow" style="margin-top:5px">YOUR NEXT BIG MOMENT</div></div><button class="outline-button" data-action="post" style="padding:9px 12px;font-size:11px">＋ Post</button></div>
+        <div class="reel" id="reelCard">
+          <div class="reel-art" id="reelArt"></div>
+          <div class="reel-viral" id="viralBadge">✦ VIRAL</div>
+          <div class="reel-top"><button aria-label="Share reel" data-action="share">↗</button><button aria-label="More options" data-action="reel-menu">···</button></div>
+          <div class="reel-bottom"><div class="creator"><div class="avatar" id="reelAvatar">S</div><div><div class="creator-name" id="reelCreator">SharpReels Studio</div><div class="creator-handle" id="reelHandle">@sharpreels</div></div><button class="subtle-button" id="followButton" style="padding:7px 11px;font-size:10px">Follow</button></div><p class="reel-caption" id="reelCaption"></p><div class="audio-line">♫ Original audio · SharpReels</div></div>
+          <div class="reel-actions"><button class="reel-action" id="likeButton" aria-label="Like">♡</button><span class="action-count" id="likeCount"></span><button class="reel-action" data-action="comment" aria-label="Comment">▢</button><span class="action-count">Comment</span><button class="reel-action" data-action="share" aria-label="Share">↗</button><span class="action-count">Share</span></div>
+          <div class="reel-progress"><span></span></div>
+        </div>
+        <div class="earn-strip"><div class="coin">✦</div><div><strong>Earn points as you watch</strong><p>Enjoy a short ad to earn bonus points.</p></div><button class="subtle-button" data-action="watch-ad">Watch ad</button></div>
+        <div class="section-head"><h2>Made for your feed</h2><button class="text-link" data-nav="market">Explore market →</button></div>
+        <div class="card" style="display:flex;align-items:center;gap:12px"><div class="coin">₦</div><div style="flex:1"><h3>Sell something you love</h3><p class="small muted" style="margin:0">Reach the community and keep 95% of each sale.</p></div><button class="outline-button" data-action="sell" style="padding:9px;font-size:10px">My shop</button></div>
+        <div class="install-row"><button class="gold-button" data-action="install">Install App</button><a class="outline-button" href="SharpReels.apk" download style="text-align:center;text-decoration:none">Download APK</a></div>
+      </section>
+
+      <section class="page" id="page-market">
+        <div class="eyebrow">THE SHARP EDIT</div><h1>Market</h1><p class="muted small">Find your next favourite. Shop with local sellers.</p>
+        <div class="market-cats" id="marketCategories"></div><div class="product-grid" id="productGrid"></div>
+      </section>
+
+      <section class="page" id="page-earn">
+        <div class="eyebrow">YOUR REWARD WALLET</div><h1>Earn points</h1><p class="muted small">Little wins add up. Keep showing up.</p>
+        <div class="balance-hero"><div class="eyebrow">AVAILABLE BALANCE</div><div class="balance-number"><span id="earnBalance">0</span> <small>pts</small></div><div class="muted small">Earn more by checking in, watching and sharing.</div><div class="button-row" style="margin-top:15px"><button class="gold-button" data-action="withdraw">Withdraw to bank</button><button class="outline-button" data-action="history">Activity</button></div></div>
+        <div class="earn-grid">
+          <div class="earn-card"><div class="coin">♛</div><h3>Login bonus</h3><p>Your daily welcome reward.</p><button class="subtle-button" id="loginBonusButton">Claim bonus</button></div>
+          <div class="earn-card"><div class="coin">◷</div><h3>Daily check-in</h3><p>Come back each day for points.</p><button class="subtle-button" id="checkinButton">Check in</button></div>
+          <div class="earn-card"><div class="coin">▶</div><h3>Watch an ad</h3><p>Support creators and earn a little.</p><button class="subtle-button" data-action="watch-ad">Watch ad · +5</button></div>
+          <div class="earn-card"><div class="coin">♡</div><h3>Watch reels</h3><p>Explore the feed to find your next favourite.</p><button class="subtle-button" data-nav="home">Watch reels</button></div>
+        </div>
+        <div class="notice">Points are demo rewards stored on this device. Withdrawal requests are saved locally and are not sent to a bank.</div>
+      </section>
+
+      <section class="page" id="page-advertise">
+        <div class="eyebrow">GET SEEN ON SHARPREELS</div><h1>Make it a moment.</h1><p class="muted small">Boost a reel and put your brand in the spotlight.</p>
+        <div class="notice" style="margin:16px 0">Your boost request is saved as <strong>Pending approval</strong>. An owner must approve payment before the promotion goes live.</div>
+        <div class="plan-grid" id="planGrid"></div>
+        <div class="section-head"><h2>Your boost requests</h2></div><div class="request-list" id="boostRequests"></div>
+      </section>
+
+      <section class="page" id="page-profile">
+        <div class="card profile-hero"><div class="profile-avatar" id="profileAvatar">S</div><h2 id="profileName" style="margin:0 0 4px">Sharp Creator</h2><div class="muted small" id="profileHandle">@sharpcreator</div><div class="profile-stats"><div><strong id="followersCount">128</strong><span>Followers</span></div><div><strong id="profilePoints">0</strong><span>Points</span></div><div><strong id="myReelsCount">3</strong><span>My Reels</span></div></div></div>
+        <div class="section-head"><h2>Creator space</h2><button class="text-link" data-action="edit-profile">Edit profile</button></div>
+        <div class="profile-menu">
+          <button class="menu-row" data-action="my-reels"><span class="coin">▶</span><span>My Reels</span><span class="chev">›</span></button>
+          <button class="menu-row" data-action="sell"><span class="coin">▣</span><span>My Shop</span><span class="chev">›</span></button>
+          <button class="menu-row" data-nav="earn"><span class="coin">✦</span><span>Points & rewards</span><span class="chev">›</span></button>
+          <button class="menu-row" data-action="install"><span class="coin">↓</span><span>Install SharpReels</span><span class="chev">›</span></button>
+        </div>
+        <div class="install-row"><button class="gold-button" data-action="install">Install App</button><a class="outline-button" href="SharpReels.apk" download style="text-align:center;text-decoration:none">Download APK</a></div>
+        <p class="muted" style="font-size:10px;line-height:1.5;margin:10px 2px">The APK download will work when an APK is added as <code>SharpReels.apk</code> beside this file.</p>
+      </section>
+
+      <section class="page admin-hide" id="page-admin">
+        <div class="eyebrow">PRIVATE OWNER VIEW · DEMO</div><h1>Owner Admin</h1><p class="muted small">Money tracking from activity saved on this device only.</p>
+        <div class="admin-kpis" style="margin:17px 0"><div class="kpi"><span>Ad Revenue</span><strong id="adminAds">₦0</strong></div><div class="kpi"><span>Viral money</span><strong id="adminViral">₦0</strong></div><div class="kpi"><span>Market Commission · 5%</span><strong id="adminCommission">₦0</strong></div><div class="kpi"><span>Total owner revenue</span><strong id="adminTotal">₦0</strong></div></div>
+        <div class="notice">Market example: ₦38,000 sale → ₦1,900 owner commission + ₦36,100 seller payout. This demo only records requests and simulated activity; it does not process payments.</div>
+        <div class="section-head"><h2>Pending requests</h2></div><div class="request-list" id="adminRequests"></div>
+        <button class="outline-button wide" style="margin-top:15px" data-action="leave-admin">Return to app</button>
+      </section>
+    </main>
+
+    <nav class="nav" aria-label="Main navigation">
+      <button class="nav-item active" data-nav="home"><span class="nav-icon">⌂</span>Home</button>
+      <button class="nav-item" data-nav="market"><span class="nav-icon">▦</span>Market</button>
+      <button class="nav-item" data-nav="earn"><span class="nav-icon">✦</span>Earn</button>
+      <button class="nav-item" data-nav="advertise"><span class="nav-icon">◈</span>Advertise</button>
+      <button class="nav-item" data-nav="profile"><span class="nav-icon">◉</span>Profile</button>
+    </nav>
+    <button class="ai-fab" id="aiButton" aria-label="Open AI assistant">AI</button>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="presentation"><section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="closeModal" aria-label="Close">×</button></div><div id="modalContent"></div></section></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "sharpreels.v1";
+      const DAY = 86400000;
+      const initialState = () => ({
+        points: 120, name: "Sharp Creator", handle: "@sharpcreator", followers: 128, reels: 3,
+        lastLogin: "", lastCheckin: "", requests: [], sales: [], listings: [], adWatches: 0,
+        liked: false, followed: false, category: "All", activeReel: 0, notifications: []
+      });
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          return saved ? {...initialState(), ...JSON.parse(saved)} : initialState();
+        } catch (error) {
+          console.error("Could not read SharpReels local data.", error);
+          return initialState();
+        }
+      }
+      let state = loadState();
+      function save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); render(); }
+        catch (error) { console.error("Could not save SharpReels data.", error); toast("Could not save on this device."); }
+      }
+      const $ = (selector, root=document) => root.querySelector(selector);
+      const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
+      const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+      const money = value => "₦" + Math.round(value).toLocaleString("en-NG");
+      const today = () => new Date().toISOString().slice(0,10);
+      function artwork(kind, label) {
+        const drawings = {
+          cuff:'<ellipse cx="350" cy="425" rx="148" ry="190" fill="none" stroke="#dfb64c" stroke-width="31"/><ellipse cx="350" cy="425" rx="119" ry="160" fill="none" stroke="#f4d988" stroke-opacity=".5" stroke-width="3"/>',
+          headphones:'<path d="M220 420v-48a130 130 0 0 1 260 0v48" fill="none" stroke="#e6bd58" stroke-width="30" stroke-linecap="round"/><rect x="194" y="390" width="76" height="158" rx="34" fill="#c89632"/><rect x="430" y="390" width="76" height="158" rx="34" fill="#c89632"/><path d="M220 418v96m260-96v96" stroke="#f4d988" stroke-width="7"/>',
+          tote:'<path d="M220 338h260l-24 254H244z" fill="#9a7133" stroke="#e7bf63" stroke-width="8"/><path d="M284 360v-72a66 66 0 0 1 132 0v72" fill="none" stroke="#e7bf63" stroke-width="18"/><path d="M300 390h100" stroke="#f4d988" stroke-opacity=".6" stroke-width="5"/>',
+          glow:'<rect x="258" y="347" width="184" height="220" rx="34" fill="#a98954" stroke="#edcf82" stroke-width="7"/><rect x="292" y="290" width="116" height="67" rx="9" fill="#d6b866"/><path d="M278 435h144" stroke="#f6e5b6" stroke-width="5"/><circle cx="350" cy="477" r="22" fill="#e5b84b" fill-opacity=".7"/>',
+          watch:'<path d="M310 220h80l25 150H285zM285 530h130l-25 150h-80z" fill="#b58b3d" stroke="#e8c66f" stroke-width="7"/><circle cx="350" cy="450" r="116" fill="#151410" stroke="#e5b84b" stroke-width="18"/><circle cx="350" cy="450" r="91" fill="none" stroke="#e9d18e" stroke-opacity=".6" stroke-width="3"/><path d="M350 450v-57m0 57 47 27" stroke="#f2d580" stroke-width="9" stroke-linecap="round"/>',
+          phone:'<rect x="272" y="215" width="156" height="408" rx="32" fill="#171715" stroke="#d7ad4e" stroke-width="10"/><rect x="287" y="247" width="126" height="334" rx="20" fill="#332713"/><circle cx="350" cy="275" r="9" fill="#e6be5e"/><path d="M307 501 350 416l43 85z" fill="#e5b84b" fill-opacity=".82"/>',
+          lipstick:'<path d="M296 430h108v181H296z" fill="#aa803a" stroke="#e9ca79" stroke-width="7"/><path d="M309 430v-135h82v135z" fill="#9a1830" stroke="#e9ca79" stroke-width="6"/><path d="M309 295 335 240h30l26 55z" fill="#b93b4d"/><path d="M282 432h136" stroke="#f5e3ae" stroke-width="10"/>',
+          earrings:'<circle cx="286" cy="335" r="17" fill="#f0cf79"/><circle cx="414" cy="335" r="17" fill="#f0cf79"/><path d="M286 355v42m128-42v42" stroke="#dfb64c" stroke-width="10"/><path d="M286 390c-76 115 75 172 0 208m128-208c76 115-75 172 0 208" fill="none" stroke="#e5b84b" stroke-width="17"/><circle cx="286" cy="601" r="13" fill="#f4d988"/><circle cx="414" cy="601" r="13" fill="#f4d988"/>',
+          reel:'<path d="M120 540c54-206 207-304 458-294M140 628c98-111 211-157 398-135" fill="none" stroke="#e5b84b" stroke-opacity=".6" stroke-width="3"/><circle cx="410" cy="385" r="156" fill="#e5b84b" fill-opacity=".08" stroke="#f0ce78" stroke-opacity=".8" stroke-width="2"/><path d="m373 310 130 75-130 75z" fill="#e5b84b"/><circle cx="410" cy="385" r="174" fill="none" stroke="#e5b84b" stroke-opacity=".17" stroke-width="24"/>'
+        };
+        const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 900"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#30240f"/><stop offset=".52" stop-color="#171613"/><stop offset="1" stop-color="#070707"/></linearGradient><radialGradient id="light"><stop stop-color="#e5b84b" stop-opacity=".25"/><stop offset="1" stop-color="#e5b84b" stop-opacity="0"/></radialGradient></defs><rect width="700" height="900" fill="url(#bg)"/><circle cx="520" cy="300" r="300" fill="url(#light)"/><path d="M0 720 700 580M0 760 700 620" stroke="#e5b84b" stroke-opacity=".08" stroke-width="2"/>${drawings[kind]||drawings.reel}<text x="38" y="794" fill="#f2d98e" font-family="Arial,sans-serif" font-size="18" letter-spacing="5">${escapeHTML(label.slice(0,28)).toUpperCase()}</text><text x="38" y="832" fill="#aa9d7d" font-family="Arial,sans-serif" font-size="11" letter-spacing="4">SHARPREELS  ·  SELECTED</text></svg>`;
+        return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
+      }
+      function toast(message) {
+        const node = $("#toast"); node.textContent = message; node.classList.add("show");
+        clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove("show"), 2500);
+      }
+      function go(page) {
+        $$(".page").forEach(node => node.classList.toggle("active", node.id === "page-" + page));
+        $$(".nav-item").forEach(node => node.classList.toggle("active", node.dataset.nav === page));
+        $("#aiButton").style.display = page === "admin" ? "none" : "block";
+        window.scrollTo({top:0, behavior:"smooth"});
+        if (page === "admin") renderAdmin();
+      }
+      const products = [
+        {name:"Sculpted Gold Cuff",category:"Fashion",price:38000,old:46000,seller:"Luxe by Nneka",image:artwork("cuff","LUXE / 01")},
+        {name:"Studio Wireless Headphones",category:"Phones",price:72500,old:89000,seller:"The Plug NG",image:artwork("headphones","STUDIO / SOUND")},
+        {name:"Everyday Leather Tote",category:"Fashion",price:46500,old:52000,seller:"Atelier Lagos",image:artwork("tote","ATELIER / 02")},
+        {name:"Aura Glow Skin Set",category:"Beauty",price:24500,old:31000,seller:"Glow House",image:artwork("glow","AURA / GLOW")},
+        {name:"Classic Timepiece",category:"Accessories",price:56000,old:65000,seller:"Time & Form",image:artwork("watch","TIME / FORM")},
+        {name:"Pocket Creator Phone",category:"Phones",price:185000,old:210000,seller:"Mobile District",image:artwork("phone","POCKET / PRO")},
+        {name:"Velvet Matte Lip Set",category:"Beauty",price:17800,old:22000,seller:"Satin Beauty",image:artwork("lipstick","SATIN / MATTE")},
+        {name:"Gold Arc Earrings",category:"Accessories",price:21500,old:27000,seller:"Nola Studio",image:artwork("earrings","NOLA / ARC")}
+      ];
+      const reels = [
+        {creator:"SharpReels Studio",handle:"@sharpreels",caption:"Golden hour, Lagos edition ✨ A little light, a lot of style.",image:artwork("reel","LAGOS / AFTER HOURS"),viral:true,likes:"2.4k"},
+        {creator:"Mimi Creates",handle:"@mimicreates",caption:"The details make the outfit. Made it, styled it, wore it out. ✨",image:artwork("reel","STYLE / IN MOTION"),viral:false,likes:"847"},
+        {creator:"Chidi Visuals",handle:"@chidivisuals",caption:"A quiet morning and a fresh point of view. What are you creating today?",image:artwork("reel","FIND YOUR FOCUS"),viral:true,likes:"1.8k"}
+      ];
+      function renderReel() {
+        const prioritized = [...reels].sort((first, second) => Number(second.viral) - Number(first.viral));
+        const reel = prioritized[state.activeReel % prioritized.length];
+        $("#reelArt").style.backgroundImage = `linear-gradient(180deg,#17140b22,#0002),url("${reel.image}")`;
+        $("#reelCreator").textContent = reel.creator; $("#reelHandle").textContent = reel.handle;
+        $("#reelCaption").textContent = reel.caption; $("#reelAvatar").textContent = reel.creator[0];
+        $("#viralBadge").style.display = reel.viral ? "block" : "none";
+        $("#likeCount").textContent = reel.likes; $("#likeButton").classList.toggle("liked", state.liked);
+        $("#likeButton").textContent = state.liked ? "♥" : "♡";
+        $("#followButton").textContent = state.followed ? "Following" : "Follow";
+      }
+      function renderMarket() {
+        const categories = ["All","Fashion","Phones","Accessories","Beauty"];
+        $("#marketCategories").innerHTML = categories.map(name => `<button class="category ${state.category===name?"active":""}" data-category="${name}">${name}</button>`).join("");
+        const visible = products.concat(state.listings || []).filter(product => state.category === "All" || product.category === state.category);
+        $("#productGrid").innerHTML = visible.map(product => `<article class="card product"><div class="product-image" style="background-image:url('${product.image}')"></div><div class="product-info"><h3>${escapeHTML(product.name)}</h3><div><span class="price">${money(product.price)}</span><span class="old-price">${money(product.old)}</span></div><div class="seller">by ${escapeHTML(product.seller)}</div><div class="product-buttons"><button class="gold-button" data-buy="${escapeHTML(product.name)}">Buy now</button><button class="outline-button" data-message="${escapeHTML(product.seller)}" aria-label="Message seller">✉</button></div></div></article>`).join("");
+      }
+      const plans = [{name:"Basic",price:5000,description:"A clean boost for your next reel.",tag:"START HERE"},{name:"Viral",price:7000,description:"Priority placement and a gold VIRAL badge.",tag:"MOST LOVED"},{name:"Mega",price:15000,description:"Maximum reach for your biggest moment.",tag:"BIG IMPACT"}];
+      function renderPlans() {
+        $("#planGrid").innerHTML = plans.map((plan,index) => `<article class="plan ${index===1?"featured":""}"><div class="plan-top"><div><div class="eyebrow">${plan.name} boost</div><div class="plan-price">${money(plan.price)}</div></div><span class="badge">${plan.tag}</span></div><p>${plan.description} Payment is subject to owner approval.</p><button class="${index===1?"gold-button":"outline-button"} wide" data-boost="${plan.name}">Request ${plan.name} boost</button></article>`).join("");
+        const requests = state.requests.filter(item => item.type === "boost");
+        $("#boostRequests").innerHTML = requests.length ? requests.map(item => `<div class="request"><div><strong>${escapeHTML(item.plan)} boost · ${money(item.amount)}</strong><small>${escapeHTML(item.date)} · ${escapeHTML(item.caption||"No reel caption added")}</small></div><span class="status">${escapeHTML(item.status)}</span></div>`).join("") : '<div class="empty-state card">No boost requests yet. Choose a plan to get started.</div>';
+      }
+      function render() {
+        $("#topBalance").textContent = `✦ ${state.points.toLocaleString()} pts`;
+        $("#earnBalance").textContent = state.points.toLocaleString();
+        $("#profilePoints").textContent = state.points.toLocaleString();
+        $("#profileName").textContent = state.name; $("#profileHandle").textContent = state.handle;
+        $("#greetingName").textContent = state.name.split(" ")[0].toUpperCase(); $("#profileAvatar").textContent = state.name[0].toUpperCase();
+        $("#followersCount").textContent = state.followers.toLocaleString(); $("#myReelsCount").textContent = state.reels;
+        renderReel(); renderMarket(); renderPlans();
+        if ($("#page-admin").classList.contains("active")) renderAdmin();
+      }
+      function modal(title, content) { $("#modalTitle").textContent = title; $("#modalContent").innerHTML = content; $("#modalBackdrop").classList.add("open"); }
+      function closeModal() { $("#modalBackdrop").classList.remove("open"); }
+      function addPoints(amount, reason) { state.points += amount; state.notifications.unshift({text:`+${amount} points · ${reason}`,date:today()}); save(); toast(`+${amount} points added`); }
+      function claimDaily(kind) {
+        const key = kind === "login" ? "lastLogin" : "lastCheckin";
+        if (state[key] === today()) { toast("You already claimed this today."); return; }
+        state[key] = today(); addPoints(kind === "login" ? 10 : 15, kind === "login" ? "Login bonus" : "Daily check-in");
+        $(`#${kind === "login" ? "loginBonusButton" : "checkinButton"}`).textContent = "Claimed today";
+      }
+      function requestWithdraw() {
+        modal("Withdraw to bank", `<form id="withdrawForm"><div class="notice">Request a points withdrawal. This demo saves your request locally and does not send money or contact a bank.</div><div class="field"><label for="withdrawAmount">Points to withdraw</label><input id="withdrawAmount" name="amount" type="number" min="100" step="1" max="${state.points}" required placeholder="Minimum 100 points"></div><div class="field"><label for="bankName">Bank name</label><input id="bankName" name="bank" required placeholder="e.g. Access Bank"></div><div class="field"><label for="accountName">Account name</label><input id="accountName" name="account" required placeholder="Full account name"></div><div class="field"><label for="accountNumber">Account number</label><input id="accountNumber" name="number" inputmode="numeric" pattern="[0-9]{10}" required placeholder="10-digit account number"></div><button class="gold-button wide" type="submit">Save withdrawal request</button></form>`);
+        $("#withdrawForm").addEventListener("submit", event => { event.preventDefault(); const data = new FormData(event.currentTarget); const amount = Number(data.get("amount")); if (amount > state.points || amount < 100) { toast("Enter at least 100 points within your balance."); return; } state.points -= amount; state.requests.unshift({type:"withdraw",amount,bank:String(data.get("bank")),account:String(data.get("account")),number:String(data.get("number")).slice(-4),date:today(),status:"Pending"}); save(); closeModal(); toast("Withdrawal request saved."); });
+      }
+      function requestBoost(name) {
+        const plan = plans.find(item => item.name === name);
+        modal(`${name} boost request`, `<form id="boostForm"><div class="notice">${money(plan.price)} · Saved as pending until the owner approves payment. No payment is collected in this demo.</div><div class="field"><label for="boostCaption">Reel caption or link</label><textarea id="boostCaption" maxlength="220" placeholder="Which reel would you like to boost?"></textarea></div><button class="gold-button wide" type="submit">Save ${name} request · ${money(plan.price)}</button></form>`);
+        $("#boostForm").addEventListener("submit", event => { event.preventDefault(); state.requests.unshift({id:crypto.randomUUID(),type:"boost",plan:name,amount:plan.price,caption:$("#boostCaption").value.trim(),date:today(),status:"Pending approval"}); save(); closeModal(); toast(`${name} boost request saved.`); go("advertise"); });
+      }
+      function buyProduct(name) {
+        const product = products.concat(state.listings || []).find(item => item.name === name); if (!product) return;
+        const commission = Math.round(product.price * .05), seller = product.price - commission;
+        modal("Confirm your order", `<div class="card" style="margin-bottom:12px"><h3>${escapeHTML(product.name)}</h3><p class="small muted" style="margin:5px 0">Seller: ${escapeHTML(product.seller)}</p><div class="price">${money(product.price)}</div></div><div class="notice">At checkout, 5% market commission (${money(commission)}) supports SharpReels; ${money(seller)} goes to the seller. This demo records a sample sale only.</div><button class="gold-button wide" id="confirmPurchase" style="margin-top:14px">Confirm demo purchase</button>`);
+        $("#confirmPurchase").addEventListener("click", () => { state.sales.unshift({product:product.name,amount:product.price,commission,sellerAmount:seller,date:today()}); save(); closeModal(); toast("Demo purchase saved. No payment was charged."); });
+      }
+      function renderAdmin() {
+        const commission = state.sales.reduce((sum,sale)=>sum+sale.commission,0);
+        const adRevenue = state.adWatches * 20;
+        const viralRevenue = state.requests.filter(item=>item.type==="boost"&&item.status==="Approved").reduce((sum,item)=>sum+item.amount,0);
+        const total = commission + adRevenue + viralRevenue;
+        $("#adminAds").textContent=money(adRevenue);$("#adminViral").textContent=money(viralRevenue);$("#adminCommission").textContent=money(commission);$("#adminTotal").textContent=money(total);
+        const items = state.requests.filter(item=>item.status==="Pending approval"||item.status==="Pending");
+        $("#adminRequests").innerHTML = items.length ? items.map(item=>`<div class="request"><div><strong>${item.type==="boost"?`${escapeHTML(item.plan)} boost · ${money(item.amount)}`:`Withdrawal · ${Number(item.amount).toLocaleString()} pts`}</strong><small>${escapeHTML(item.date)} · ${item.type==="boost"?"Boost payment":"Bank request"}${item.number?` · •••• ${escapeHTML(item.number)}`:""}</small></div>${item.type==="boost"?`<button class="subtle-button" data-approve="${escapeHTML(item.id)}" style="padding:8px;font-size:10px">Approve</button>`:'<span class="status">Pending</span>'}</div>`).join("") : '<div class="empty-state card">No pending requests on this device.</div>';
+      }
+      function createPost() {
+        modal("Create a reel", `<form id="postForm"><div class="field"><label for="postCaption">Your caption</label><textarea id="postCaption" required maxlength="220" placeholder="What are you sharing with the world?"></textarea></div><button type="button" class="subtle-button wide" data-ai-draft="caption">✦ Write with AI</button><button class="gold-button wide" type="submit" style="margin-top:10px">Post reel</button></form>`);
+        $("#postForm").addEventListener("submit", event=>{event.preventDefault();const caption=$("#postCaption").value.trim();if(!caption)return;        reels.unshift({creator:state.name,handle:state.handle,caption,image:artwork("reel","NEW CREATOR REEL"),viral:false,likes:"0"});state.activeReel=0;state.reels++;save();closeModal();go("home");toast("Your reel is live in this demo.");});
+        $("[data-ai-draft]").addEventListener("click",()=>{const input=$("#postCaption");input.value=aiDraft("caption",input.value);});
+      }
+      function aiDraft(type, prompt) {
+        const subject = prompt.trim() || "your next big idea";
+        const drafts = {
+          caption:`A little moment, a whole lot of meaning. ✨ ${subject} #SharpReels #MadeInNaija`,
+          product:`Meet ${subject} — thoughtfully picked, easy to love, and ready to make your everyday feel special. Message us to order on SharpReels.`,
+          advert:`Your next favourite is here. Discover ${subject} with SharpReels — made to be seen, made to be shared. Tap to shop today.`
+        };
+        return drafts[type] || drafts.caption;
+      }
+      function openAI() {
+        modal("Sharp AI assistant", `<p class="muted small">Ask a question, or choose a writing helper. AI suggestions run locally in this demo.</p><div class="button-row"><button class="outline-button" data-ai-type="caption" style="font-size:10px;padding:9px">Reel caption</button><button class="outline-button" data-ai-type="product" style="font-size:10px;padding:9px">Product text</button><button class="outline-button" data-ai-type="advert" style="font-size:10px;padding:9px">Advert</button></div><div class="chat-log" id="chatLog" style="margin-top:12px"><div class="chat-bubble">Hi ${escapeHTML(state.name.split(" ")[0])}! I can help with captions, product descriptions or advert copy. What are you working on?</div></div><form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Ask Sharp AI..." autocomplete="off" required><button class="gold-button" style="padding:9px 12px">Send</button></form>`);
+        $$("[data-ai-type]").forEach(button=>button.addEventListener("click",()=>$("#chatInput").value=`Help me write a ${button.dataset.aiType} about `));
+        $("#chatForm").addEventListener("submit", event=>{event.preventDefault();const input=$("#chatInput"), text=input.value.trim();if(!text)return;const log=$("#chatLog");log.insertAdjacentHTML("beforeend",`<div class="chat-bubble user">${escapeHTML(text)}</div>`);const lower=text.toLowerCase();const type=lower.includes("product")||lower.includes("description")?"product":lower.includes("advert")||lower.includes("promo")?"advert":"caption";const subject=text.replace(/^(help me write|write|make|create)?\s*(a\s*)?(reel )?(caption|product description|description|advert|ad)?\s*(about|for)?\s*/i,"").trim();log.insertAdjacentHTML("beforeend",`<div class="chat-bubble">${escapeHTML(aiDraft(type,subject))}</div>`);input.value="";log.scrollTop=log.scrollHeight;});
+      }
+      function installApp() {
+        if (window.deferredInstallPrompt) { window.deferredInstallPrompt.prompt(); window.deferredInstallPrompt.userChoice.then(result=>{if(result.outcome==="accepted")toast("SharpReels is installing."); window.deferredInstallPrompt=null;}); }
+        else if (window.matchMedia("(display-mode: standalone)").matches) toast("SharpReels is already installed.");
+        else toast("In Chrome, use ⋮ menu → Install app / Add to Home screen.");
+      }
+      let logoTapCount=0, logoTapTimer;
+      $("#brandButton").addEventListener("click",()=>{logoTapCount++;clearTimeout(logoTapTimer);logoTapTimer=setTimeout(()=>logoTapCount=0,1600);if(logoTapCount>=5){logoTapCount=0;const code=prompt("Owner access code");if(code==="sharpowner"){go("admin");toast("Owner demo view opened.");}else if(code!==null)toast("Access code not recognised.");}else go("home");});
+      document.addEventListener("click",event=>{
+        const nav=event.target.closest("[data-nav]");if(nav){go(nav.dataset.nav);return;}
+        const category=event.target.closest("[data-category]");if(category){state.category=category.dataset.category;save();return;}
+        const buy=event.target.closest("[data-buy]");if(buy){buyProduct(buy.dataset.buy);return;}
+        const message=event.target.closest("[data-message]");if(message){modal(`Message ${message.dataset.message}`,`<div class="notice">Seller messages are not connected in this demo. You can contact ${escapeHTML(message.dataset.message)} when messaging is enabled.</div><div class="field"><label for="sellerMessage">Your message</label><textarea id="sellerMessage" placeholder="Hi, is this item available?"></textarea></div><button class="gold-button wide" id="sendMessage">Save message draft</button>`);$("#sendMessage").addEventListener("click",()=>{if(!$("#sellerMessage").value.trim()){toast("Write a message first.");return;}closeModal();toast("Message draft saved on this device.");});return;}
+        const boost=event.target.closest("[data-boost]");if(boost){requestBoost(boost.dataset.boost);return;}
+        const approve=event.target.closest("[data-approve]");if(approve){const request=state.requests.find(item=>item.id===approve.dataset.approve);if(request){request.status="Approved";request.approvedDate=today();if(request.plan==="Viral"){reels.unshift({...reels[0],creator:"Promoted creator",caption:request.caption||"A featured creator on SharpReels.",viral:true});state.activeReel=0;}save();toast("Boost approved for this local demo.");}return;}
+        const action=event.target.closest("[data-action]");if(!action)return;
+        switch(action.dataset.action){
+          case "watch-ad":modal("Watch an ad",'<div class="notice">This demo simulates an ad view. No third-party ad is loaded; the owner revenue entry is a sample ₦20 and you earn 5 points.</div><div style="height:110px;display:grid;place-items:center;color:var(--gold);font-size:34px">▶</div><button class="gold-button wide" id="completeAd">Complete demo ad · +5 points</button>');$("#completeAd").addEventListener("click",()=>{state.adWatches++;state.points+=5;save();closeModal();toast("+5 points added");});break;
+          case "withdraw":requestWithdraw();break;
+          case "post":createPost();break;
+          case "sell":
+            modal("My Shop",'<div class="notice">Your shop is ready for listings. Items sold through the SharpReels Market have a 5% platform commission.</div><button class="gold-button wide" id="listProduct" style="margin-top:12px">Create a product listing</button>');
+            $("#listProduct").addEventListener("click",()=>{
+              closeModal();
+              modal("New product listing",'<form id="listingForm"><div class="field"><label>Product name</label><input name="name" required></div><div class="field"><label>Price in naira (₦)</label><input name="price" type="number" min="1" required></div><div class="field"><label>Description</label><textarea name="description" required></textarea></div><button type="button" class="subtle-button wide" id="listingAI">✦ Write description with AI</button><button class="gold-button wide" style="margin-top:10px">Save listing</button></form>');
+              $("#listingAI").addEventListener("click",()=>{$("#listingForm [name=description]").value=aiDraft("product",$("#listingForm [name=name]").value||"your product");});
+              $("#listingForm").addEventListener("submit",ev=>{
+                ev.preventDefault();const data=new FormData(ev.currentTarget),amount=Number(data.get("price"));if(!amount)return;const fee=Math.round(amount*.05);
+                state.listings.unshift({name:String(data.get("name")).trim(),category:"Fashion",price:amount,old:amount,seller:state.name,description:String(data.get("description")).trim(),image:artwork("reel","CREATOR LISTING")});save();closeModal();
+                modal("Listing saved",`<div class="notice">“${escapeHTML(data.get("name"))}” has been saved locally.<br>Sale price: ${money(amount)}<br>SharpReels 5% commission: ${money(fee)}<br>Seller payout: ${money(amount-fee)}</div><button class="gold-button wide" style="margin-top:13px" id="finishListing">Done</button>`);
+                $("#finishListing").addEventListener("click",closeModal);
+              });
+            });
+            break;
+          case "install":installApp();break;
+          case "edit-profile":modal("Edit profile",`<form id="profileForm"><div class="field"><label>Name</label><input name="name" value="${escapeHTML(state.name)}" required maxlength="40"></div><div class="field"><label>Handle</label><input name="handle" value="${escapeHTML(state.handle)}" required maxlength="30"></div><button class="gold-button wide">Save profile</button></form>`);$("#profileForm").addEventListener("submit",ev=>{ev.preventDefault();const data=new FormData(ev.currentTarget);state.name=data.get("name").trim();state.handle=data.get("handle").trim().startsWith("@")?data.get("handle").trim():"@"+data.get("handle").trim();save();closeModal();toast("Profile updated.");});break;
+          case "history":modal("Points activity",state.notifications.length?`<div class="request-list">${state.notifications.slice(0,20).map(item=>`<div class="request"><div><strong>${escapeHTML(item.text)}</strong><small>${escapeHTML(item.date)}</small></div></div>`).join("")}</div>`:'<div class="empty-state card">Your activity will show here.</div>');break;
+          case "my-reels":modal("My Reels",`<div class="notice">You have ${state.reels} reels in your creator space.</div><button class="gold-button wide" style="margin-top:12px" id="newReel">＋ Create a reel</button>`);$("#newReel").addEventListener("click",createPost);break;
+          case "share":if(navigator.share)navigator.share({title:"SharpReels",text:"Watch this on SharpReels!"}).catch(()=>{});else{navigator.clipboard?.writeText(location.href).then(()=>toast("Link copied."),()=>toast("Share SharpReels with a friend."));}break;
+          case "comment":modal("Comments",'<div class="empty-state card">Be the first to leave a little love.</div><div class="chat-form"><input id="commentInput" placeholder="Write a comment..."><button class="gold-button" id="sendComment">Send</button></div>');$("#sendComment").addEventListener("click",()=>{const text=$("#commentInput").value.trim();if(text){closeModal();toast("Comment saved locally.");}else toast("Write a comment first.");});break;
+          case "reel-menu":modal("Reel options",'<button class="menu-row wide" id="nextReel"><span class="coin">↻</span><span>Next reel</span><span class="chev">›</span></button><button class="menu-row wide" id="reportReel" style="margin-top:8px"><span class="coin">!</span><span>Report reel</span><span class="chev">›</span></button>');$("#nextReel").addEventListener("click",()=>{state.activeReel=(state.activeReel+1)%reels.length;save();closeModal();});$("#reportReel").addEventListener("click",()=>{closeModal();toast("Report noted on this device.");});break;
+          case "leave-admin":go("home");break;
+          default:break;
+        }
+      });
+      $("#likeButton").addEventListener("click",()=>{state.liked=!state.liked;if(state.liked)state.followed=true;save();});
+      $("#followButton").addEventListener("click",()=>{state.followed=!state.followed;save();toast(state.followed?"Following creator.":"Unfollowed creator.");});
+      $("#loginBonusButton").addEventListener("click",()=>claimDaily("login"));
+      $("#checkinButton").addEventListener("click",()=>claimDaily("checkin"));
+      $("#aiButton").addEventListener("click",openAI);
+      $("#notificationsButton").addEventListener("click",()=>modal("Notifications",state.notifications.length?`<div class="request-list">${state.notifications.slice(0,15).map(item=>`<div class="request"><div><strong>${escapeHTML(item.text)}</strong><small>${escapeHTML(item.date)}</small></div></div>`).join("")}</div>`:'<div class="empty-state card">All caught up. New points and updates will appear here.</div>'));
+      $("#closeModal").addEventListener("click",closeModal);
+      $("#modalBackdrop").addEventListener("click",event=>{if(event.target===$("#modalBackdrop"))closeModal();});
+      document.addEventListener("keydown",event=>{if(event.key==="Escape")closeModal();if(event.key==="ArrowDown"&&$("#page-home").classList.contains("active")){state.activeReel=(state.activeReel+1)%reels.length;save();}});
+      window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();window.deferredInstallPrompt=event;});
+      const appIcon="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23080808'/%3E%3Cpath d='M142 32H73L45 76l62 24-45 20h70l35-42-61-23z' fill='%23e5b84b'/%3E%3Cpath d='m81 70 42 28-42 28z' fill='%23080808'/%3E%3C/svg%3E";
+      const manifest={name:"SharpReels",short_name:"SharpReels",description:"Post, watch, earn, sell and advertise.",start_url:".",display:"standalone",background_color:"#080808",theme_color:"#080808",icons:[{src:appIcon,sizes:"192x192",type:"image/svg+xml",purpose:"any maskable"},{src:appIcon,sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"}]};
+      const manifestBlob=new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"});
+      $("#app-manifest").href=URL.createObjectURL(manifestBlob);
+      render();
+      if(state.lastLogin!==today()) { state.lastLogin=today(); state.points+=10; state.notifications.unshift({text:"+10 points · Login bonus",date:today()}); save(); }
+      if(state.lastCheckin===today()) $("#checkinButton").textContent="Claimed today";
+      if(state.lastLogin===today()&&state.notifications.some(item=>item.date===today()&&item.text.includes("Login bonus")))$("#loginBonusButton").textContent="Claimed today";
+    })();
+  </script>
+</body>
+</html>
