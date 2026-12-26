@@ -87,7 +87,7 @@
     .plan-top{display:flex;justify-content:space-between;align-items:center}.plan-price{font-size:22px;color:var(--gold2);font-weight:850}
     .plan p{font-size:11px;color:var(--muted);line-height:1.5;margin:8px 0 12px}
     .badge{border:1px solid #8d6a26;color:var(--gold2);border-radius:999px;padding:5px 8px;font-size:9px;font-weight:800;letter-spacing:.6px}
-    .profile-hero{text-align:center;padding:22px 16px}.profile-avatar{margin:0 auto 12px;width:76px;height:76px;border-radius:24px;background-color:#161513;background-size:cover;background-position:center;display:grid;place-items:center;color:transparent;font-size:32px;font-weight:900;border:2px solid #ffdf8a}
+    .profile-hero{text-align:center;padding:22px 16px}.profile-avatar{margin:0 auto 12px;width:76px;height:76px;padding:0;appearance:none;border-radius:24px;background-color:#161513;background-size:cover;background-position:center;display:grid;place-items:center;color:transparent;font-size:32px;font-weight:900;border:2px solid #ffdf8a;cursor:pointer}
     .profile-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:17px 0 0;border-top:1px solid var(--line);padding-top:15px}
     .profile-stats strong{display:block;font-size:17px}.profile-stats span{font-size:10px;color:var(--muted)}
     .profile-menu{display:grid;gap:9px}.menu-row{display:flex;align-items:center;gap:11px;padding:13px;border-radius:13px;border:1px solid var(--line);background:#111;text-align:left}
@@ -103,6 +103,8 @@
     .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.modal-head h2{font-size:18px;margin:0}
     .close{width:32px;height:32px;border:1px solid var(--line);background:#181816;border-radius:50%;font-size:18px}
     .field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;color:#c4bdad}.field input,.field textarea,.field select{width:100%;background:#090909;border:1px solid #39352c;border-radius:10px;color:var(--white);padding:12px;font-size:13px}.field textarea{min-height:90px;resize:vertical}
+    .photo-crop-stage{position:relative;width:min( min(72vw,320px), 100%);aspect-ratio:1;margin:12px auto;border:2px solid #9a742a;border-radius:18px;overflow:hidden;background:#080808;touch-action:none;cursor:grab}
+    .photo-crop-stage:active{cursor:grabbing}.photo-crop-stage img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;pointer-events:none;user-select:none}
     .notice{padding:11px;border:1px solid #3a3323;border-radius:11px;background:#1b180f;color:#c6b98e;font-size:11px;line-height:1.5}
     .chat-log{height:210px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px;background:#0a0a09;border:1px solid var(--line);border-radius:12px}
     .chat-bubble{max-width:88%;padding:9px 11px;border-radius:12px;background:#201d16;font-size:12px;line-height:1.5;white-space:pre-wrap}.chat-bubble.user{align-self:flex-end;background:#392d15;color:#f2d98e}
@@ -165,7 +167,7 @@
       </section>
 
       <section class="page" id="page-profile">
-        <div class="card profile-hero"><div class="profile-avatar" id="profileAvatar" role="img" aria-label="Creator profile photo"></div><h2 id="profileName" style="margin:0 0 4px">Sharp Creator</h2><div class="muted small" id="profileHandle">@sharpcreator</div><div class="profile-stats"><div><strong id="followersCount">128</strong><span>Followers</span></div><div><strong id="profilePoints">0</strong><span>Points</span></div><div><strong id="myReelsCount">3</strong><span>My Reels</span></div></div></div>
+        <div class="card profile-hero"><button type="button" class="profile-avatar" id="profileAvatar" aria-label="Change profile photo"></button><h2 id="profileName" style="margin:0 0 4px">Sharp Creator</h2><div class="muted small" id="profileHandle">@sharpcreator</div><div class="profile-stats"><div><strong id="followersCount">128</strong><span>Followers</span></div><div><strong id="profilePoints">0</strong><span>Points</span></div><div><strong id="myReelsCount">3</strong><span>My Reels</span></div></div></div>
         <div class="section-head"><h2>Creator space</h2><button class="text-link" data-action="edit-profile">Edit profile</button></div>
         <div class="profile-menu">
           <button class="menu-row" data-action="my-reels"><span class="coin">▶</span><span>My Reels</span><span class="chev">›</span></button>
@@ -197,6 +199,7 @@
   </div>
 
   <div class="modal-backdrop" id="modalBackdrop" role="presentation"><section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="closeModal" aria-label="Close">×</button></div><div id="modalContent"></div></section></div>
+  <input id="profilePhotoPicker" type="file" accept="image/*" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -205,7 +208,7 @@
       const STORAGE_KEY = "sharpreels.v1";
       const DAY = 86400000;
       const initialState = () => ({
-        points: 120, name: "Sharp Creator", handle: "@sharpcreator", followers: 128, reels: 3,
+        points: 120, name: "Sharp Creator", handle: "@sharpcreator", photo: "", followers: 128, reels: 3,
         lastLogin: "", lastCheckin: "", requests: [], sales: [], listings: [], adWatches: 0,
         liked: false, followed: false, category: "All", activeReel: 0, notifications: []
       });
@@ -284,13 +287,88 @@
         $("#profilePoints").textContent = state.points.toLocaleString();
         $("#profileName").textContent = state.name; $("#profileHandle").textContent = state.handle;
         $("#greetingName").textContent = state.name.split(" ")[0].toUpperCase();
-        $("#profileAvatar").style.backgroundImage = 'url("https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=240&h=240&q=85")';
+        $("#profileAvatar").style.backgroundImage = `url("${state.photo || "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=240&h=240&q=85"}")`;
         $("#followersCount").textContent = state.followers.toLocaleString(); $("#myReelsCount").textContent = state.reels;
         renderReel(); renderMarket(); renderPlans();
         if ($("#page-admin").classList.contains("active")) renderAdmin();
       }
       function modal(title, content) { $("#modalTitle").textContent = title; $("#modalContent").innerHTML = content; $("#modalBackdrop").classList.add("open"); }
       function closeModal() { $("#modalBackdrop").classList.remove("open"); }
+      let profileEditDraft = null;
+      function openEditProfile(name=state.name, handle=state.handle) {
+        const photo=state.photo || "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=240&h=240&q=85";
+        modal("Edit profile",`<form id="profileForm"><div class="button-row" style="align-items:center;margin-bottom:14px"><div class="profile-avatar" aria-hidden="true" style="margin:0;background-image:url('${escapeHTML(photo)}')"></div><button type="button" class="subtle-button" id="changePhotoButton">Change photo</button></div><div class="field"><label>Name</label><input name="name" value="${escapeHTML(name)}" required maxlength="40"></div><div class="field"><label>Handle</label><input name="handle" value="${escapeHTML(handle)}" required maxlength="30"></div><button class="gold-button wide">Save profile</button></form>`);
+        $("#changePhotoButton").addEventListener("click",()=>{
+          profileEditDraft={name:$("#profileForm [name=name]").value,handle:$("#profileForm [name=handle]").value};
+          openPhotoPicker();
+        });
+        $("#profileForm").addEventListener("submit",event=>{
+          event.preventDefault();const data=new FormData(event.currentTarget);
+          const nextName=String(data.get("name")).trim(),nextHandle=String(data.get("handle")).trim();
+          if(!nextName||!nextHandle){toast("Add both a name and handle.");return;}
+          state.name=nextName;state.handle=nextHandle.startsWith("@")?nextHandle:"@"+nextHandle;
+          save();closeModal();toast("Profile updated.");
+        });
+      }
+      function openPhotoPicker() { $("#profilePhotoPicker").click(); }
+      function returnToProfileEdit() {
+        const draft=profileEditDraft;profileEditDraft=null;
+        closeModal();
+        if(draft)openEditProfile(draft.name,draft.handle);
+      }
+      function showPhotoCrop(image) {
+        modal("Preview & crop photo", `<p class="muted small">Drag the image to position it inside the square. Use zoom to adjust the crop.</p><div class="photo-crop-stage" id="photoCropStage" aria-label="Square photo crop preview"><img id="photoCropImage" alt="Selected photo preview"></div><div class="field"><label for="photoZoom">Zoom</label><input id="photoZoom" type="range" min="1" max="3" step="0.01" value="1"></div><div class="button-row"><button class="outline-button" type="button" id="cancelPhotoCrop">Cancel</button><button class="gold-button" type="button" id="savePhotoCrop">Save photo</button></div>`);
+        const stage=$("#photoCropStage"), preview=$("#photoCropImage"), zoomInput=$("#photoZoom");
+        const naturalWidth=image.naturalWidth, naturalHeight=image.naturalHeight;
+        let zoom=1, offsetX=0, offsetY=0, drag=null;
+        preview.src=image.src;
+        function layoutCrop() {
+          const size=stage.clientWidth;
+          const baseScale=Math.max(size/naturalWidth,size/naturalHeight);
+          const width=naturalWidth*baseScale*zoom, height=naturalHeight*baseScale*zoom;
+          offsetX=Math.max((size-width)/2,Math.min((width-size)/2,offsetX));
+          offsetY=Math.max((size-height)/2,Math.min((height-size)/2,offsetY));
+          preview.style.width=`${width}px`; preview.style.height=`${height}px`;
+          preview.style.transform=`translate(calc(-50% + ${offsetX}px),calc(-50% + ${offsetY}px))`;
+        }
+        layoutCrop();
+        zoomInput.addEventListener("input",()=>{zoom=Number(zoomInput.value);layoutCrop();});
+        stage.addEventListener("pointerdown",event=>{drag={x:event.clientX,y:event.clientY,offsetX,offsetY};stage.setPointerCapture(event.pointerId);});
+        stage.addEventListener("pointermove",event=>{if(!drag)return;offsetX=drag.offsetX+event.clientX-drag.x;offsetY=drag.offsetY+event.clientY-drag.y;layoutCrop();});
+        stage.addEventListener("pointerup",()=>{drag=null;});
+        $("#cancelPhotoCrop").addEventListener("click",returnToProfileEdit);
+        $("#savePhotoCrop").addEventListener("click",()=>{
+          const size=stage.clientWidth, baseScale=Math.max(size/naturalWidth,size/naturalHeight), sourceSize=size/(baseScale*zoom);
+          const sourceX=Math.max(0,Math.min(naturalWidth-sourceSize,(naturalWidth-sourceSize)/2-offsetX/(baseScale*zoom)));
+          const sourceY=Math.max(0,Math.min(naturalHeight-sourceSize,(naturalHeight-sourceSize)/2-offsetY/(baseScale*zoom)));
+          const canvas=document.createElement("canvas");canvas.width=384;canvas.height=384;
+          const context=canvas.getContext("2d");
+          if(!context){toast("Could not crop this photo. Please try another image.");return;}
+          context.drawImage(image,sourceX,sourceY,sourceSize,sourceSize,0,0,canvas.width,canvas.height);
+          canvas.toBlob(blob=>{
+            if(!blob){toast("Could not prepare this photo. Please try another image.");return;}
+            const reader=new FileReader();
+            reader.onerror=()=>{console.error("Could not read the cropped profile photo.",reader.error);toast("Could not prepare this photo.");};
+            reader.onload=()=>{
+              const previousPhoto=state.photo;state.photo=reader.result;
+              try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));render();returnToProfileEdit();toast("Profile photo saved.");}
+              catch(error){state.photo=previousPhoto;render();console.error("Could not save the profile photo on this device.",error);toast("Could not save photo. Try a smaller image.");}
+            };
+            reader.readAsDataURL(blob);
+          },"image/webp",0.84);
+        });
+      }
+      $("#profilePhotoPicker").addEventListener("change",event=>{
+        const file=event.target.files?.[0];event.target.value="";
+        if(!file){profileEditDraft=null;return;}
+        if(!file.type.startsWith("image/")){toast("Choose an image file.");return;}
+        const image=new Image(),objectUrl=URL.createObjectURL(file);
+        image.onload=()=>{URL.revokeObjectURL(objectUrl);showPhotoCrop(image);};
+        image.onerror=()=>{URL.revokeObjectURL(objectUrl);console.error("Could not decode the selected profile photo.");toast("Could not open that image.");};
+        image.src=objectUrl;
+      });
+      $("#profileAvatar").addEventListener("click",openPhotoPicker);
+      $("#profileAvatar").addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openPhotoPicker();}});
       function addPoints(amount, reason) { state.points += amount; state.notifications.unshift({text:`+${amount} points · ${reason}`,date:today()}); save(); toast(`+${amount} points added`); }
       function claimDaily(kind) {
         const key = kind === "login" ? "lastLogin" : "lastCheckin";
@@ -375,7 +453,7 @@
             });
             break;
           case "install":installApp();break;
-          case "edit-profile":modal("Edit profile",`<form id="profileForm"><div class="field"><label>Name</label><input name="name" value="${escapeHTML(state.name)}" required maxlength="40"></div><div class="field"><label>Handle</label><input name="handle" value="${escapeHTML(state.handle)}" required maxlength="30"></div><button class="gold-button wide">Save profile</button></form>`);$("#profileForm").addEventListener("submit",ev=>{ev.preventDefault();const data=new FormData(ev.currentTarget);state.name=data.get("name").trim();state.handle=data.get("handle").trim().startsWith("@")?data.get("handle").trim():"@"+data.get("handle").trim();save();closeModal();toast("Profile updated.");});break;
+          case "edit-profile":openEditProfile();break;
           case "history":modal("Points activity",state.notifications.length?`<div class="request-list">${state.notifications.slice(0,20).map(item=>`<div class="request"><div><strong>${escapeHTML(item.text)}</strong><small>${escapeHTML(item.date)}</small></div></div>`).join("")}</div>`:'<div class="empty-state card">Your activity will show here.</div>');break;
           case "my-reels":modal("My Reels",`<div class="notice">You have ${state.reels} reels in your creator space.</div><button class="gold-button wide" style="margin-top:12px" id="newReel">＋ Create a reel</button>`);$("#newReel").addEventListener("click",createPost);break;
           case "share":if(navigator.share)navigator.share({title:"SharpReels",text:"Watch this on SharpReels!"}).catch(()=>{});else{navigator.clipboard?.writeText(location.href).then(()=>toast("Link copied."),()=>toast("Share SharpReels with a friend."));}break;
