@@ -97,6 +97,8 @@
     .admin-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi{background:#111;border:1px solid var(--line);border-radius:14px;padding:14px}.kpi span{font-size:10px;color:var(--muted)}.kpi strong{display:block;margin-top:7px;color:var(--gold2);font-size:19px}
     .request-list{display:grid;gap:9px}.request{padding:12px;border:1px solid var(--line);border-radius:13px;background:#111;display:flex;gap:10px;align-items:center}.request div{flex:1}.request strong{font-size:12px}.request small{display:block;color:var(--muted);margin-top:4px;font-size:10px}
     .status{font-size:9px;color:var(--gold2);border:1px solid #75591e;border-radius:99px;padding:5px 7px;white-space:nowrap}
+    .admin-tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 11px;scrollbar-width:none}.admin-tabs button{flex:none;padding:9px 11px;border:1px solid var(--line);border-radius:999px;background:#111;color:#bbb4a3;font-size:10px}.admin-tabs button.active{background:#2b220f;border-color:#9c752b;color:var(--gold2)}
+    .admin-items{display:grid;gap:9px}.admin-item{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:13px;background:#111}.admin-item-copy{min-width:0;flex:1}.admin-item-copy strong{display:block;font-size:11px;overflow-wrap:anywhere}.admin-item-copy small{display:block;color:var(--muted);font-size:9px;margin-top:4px;overflow-wrap:anywhere}.admin-item-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}.admin-item-actions button{padding:7px;border-radius:8px;font-size:9px}.admin-add{margin:12px 0}.admin-note{margin-top:12px}
     .ai-fab{position:fixed;z-index:9;bottom:92px;right:max(17px,calc((100vw - 520px)/2 + 17px));width:52px;height:52px;border-radius:18px;border:1px solid #a78236;background:linear-gradient(145deg,#f1d17c,#d3a537);color:#171206;box-shadow:0 6px 25px #0009;font-weight:950;font-size:15px}
     .modal-backdrop{position:fixed;inset:0;z-index:30;background:#000b;display:none;align-items:flex-end;justify-content:center;padding:12px}
     .modal-backdrop.open{display:flex}.modal{width:min(520px,100%);max-height:88dvh;overflow:auto;border:1px solid #514326;border-radius:22px 22px 16px 16px;background:#121211;padding:20px;box-shadow:0 20px 60px #000}
@@ -174,17 +176,19 @@
           <button class="menu-row" data-action="sell"><span class="coin">▣</span><span>My Shop</span><span class="chev">›</span></button>
           <button class="menu-row" data-nav="earn"><span class="coin">✦</span><span>Points & rewards</span><span class="chev">›</span></button>
           <button class="menu-row" data-action="install"><span class="coin">↓</span><span>Install SharpReels</span><span class="chev">›</span></button>
+          <button class="menu-row admin-hide" id="adminLoginButton" type="button"><span class="coin">♙</span><span>Admin login</span><span class="chev">›</span></button>
         </div>
         <div class="install-row"><button class="gold-button" data-action="install">Install App</button><a class="outline-button" href="SharpReels.apk" download style="text-align:center;text-decoration:none">Download APK</a></div>
         <p class="muted" style="font-size:10px;line-height:1.5;margin:10px 2px">The APK download will work when an APK is added as <code>SharpReels.apk</code> beside this file.</p>
       </section>
 
       <section class="page admin-hide" id="page-admin">
-        <div class="eyebrow">PRIVATE OWNER VIEW · DEMO</div><h1>Owner Admin</h1><p class="muted small">Money tracking from activity saved on this device only.</p>
-        <div class="admin-kpis" style="margin:17px 0"><div class="kpi"><span>Ad Revenue</span><strong id="adminAds">₦0</strong></div><div class="kpi"><span>Viral money</span><strong id="adminViral">₦0</strong></div><div class="kpi"><span>Market Commission · 5%</span><strong id="adminCommission">₦0</strong></div><div class="kpi"><span>Total owner revenue</span><strong id="adminTotal">₦0</strong></div></div>
-        <div class="notice">Market example: ₦38,000 sale → ₦1,900 owner commission + ₦36,100 seller payout. This demo only records requests and simulated activity; it does not process payments.</div>
-        <div class="section-head"><h2>Pending requests</h2></div><div class="request-list" id="adminRequests"></div>
-        <button class="outline-button wide" style="margin-top:15px" data-action="leave-admin">Return to app</button>
+        <div class="home-head"><div><div class="eyebrow">PRIVATE OWNER VIEW · DEMO</div><h1>Admin dashboard</h1></div><button class="outline-button" type="button" data-action="admin-logout" style="padding:9px 11px;font-size:10px">Logout</button></div>
+        <p class="muted small">Demo data is stored in this browser on this device.</p>
+        <div class="admin-kpis" id="adminKpis" style="margin:17px 0"></div>
+        <div class="admin-tabs" id="adminTabs" role="tablist" aria-label="Admin sections"></div>
+        <div id="adminContent"></div>
+        <div class="notice admin-note">Frontend demo only: this device-local password is hashed, but there is no server-side identity check or shared database. Do not use a real password or store sensitive user/payment data here.</div>
       </section>
     </main>
 
@@ -210,7 +214,8 @@
       const initialState = () => ({
         points: 120, name: "Sharp Creator", handle: "@sharpcreator", photo: "", followers: 128, reels: 3,
         lastLogin: "", lastCheckin: "", requests: [], sales: [], listings: [], adWatches: 0,
-        liked: false, followed: false, category: "All", activeReel: 0, notifications: []
+        liked: false, followed: false, category: "All", activeReel: 0, notifications: [],
+        users: null, pointEntries: [], productsData: null, reelItems: null
       });
       function loadState() {
         try {
@@ -223,7 +228,14 @@
       }
       let state = loadState();
       function save() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); render(); }
+        try {
+          state.productsData = products;
+          state.reelItems = reels;
+          const currentUser = (state.users || []).find(user => user.id === "current-user");
+          if (currentUser) Object.assign(currentUser, {name:state.name, handle:state.handle, points:state.points});
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          render();
+        }
         catch (error) { console.error("Could not save SharpReels data.", error); toast("Could not save on this device."); }
       }
       const $ = (selector, root=document) => root.querySelector(selector);
@@ -236,13 +248,19 @@
         clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove("show"), 2500);
       }
       function go(page) {
+        if (page === "admin" && sessionStorage.getItem("sharpreels.admin.session") !== "active") {
+          openAdminLogin();
+          return;
+        }
         $$(".page").forEach(node => node.classList.toggle("active", node.id === "page-" + page));
         $$(".nav-item").forEach(node => node.classList.toggle("active", node.dataset.nav === page));
         $("#aiButton").style.display = page === "admin" ? "none" : "block";
+        $("#page-admin").classList.toggle("admin-hide", page !== "admin");
+        $("#adminLoginButton").querySelector("span:nth-child(2)").textContent = sessionStorage.getItem("sharpreels.admin.session") === "active" ? "Admin dashboard" : "Admin login";
         window.scrollTo({top:0, behavior:"smooth"});
         if (page === "admin") renderAdmin();
       }
-      const products = [
+      const defaultProducts = [
         {name:"Sculpted Gold Cuff",category:"Fashion",price:38000,old:46000,seller:"Luxe by Nneka",image:"https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=700&q=82"},
         {name:"Studio Wireless Headphones",category:"Phones",price:72500,old:89000,seller:"The Plug NG",image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=82"},
         {name:"Everyday Leather Tote",category:"Fashion",price:46500,old:52000,seller:"Atelier Lagos",image:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=82"},
@@ -252,13 +270,24 @@
         {name:"Velvet Matte Lip Set",category:"Beauty",price:17800,old:22000,seller:"Satin Beauty",image:"https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=700&q=82"},
         {name:"Gold Arc Earrings",category:"Accessories",price:21500,old:27000,seller:"Nola Studio",image:"https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=700&q=82"}
       ];
-      const reels = [
+      let products = Array.isArray(state.productsData) ? state.productsData : defaultProducts.map((item,index)=>({...item,id:`product-${index+1}`,hidden:false}));
+      const defaultReels = [
         {creator:"Nneka in Lagos",handle:"@nneka.creates",caption:"Golden hour, Lagos edition ✨ A little light, a lot of style.",image:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1000&q=88",avatar:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=85",viral:true,likes:"2.4k"},
         {creator:"Mimi Creates",handle:"@mimicreates",caption:"The details make the outfit. Made it, styled it, wore it out. ✨",image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=88",avatar:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=120&h=120&q=85",viral:false,likes:"847"},
         {creator:"Chidi Visuals",handle:"@chidivisuals",caption:"A quiet morning and a fresh point of view. What are you creating today?",image:"https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1000&q=88",avatar:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=85",viral:true,likes:"1.8k"}
       ];
+      let reels = Array.isArray(state.reelItems) ? state.reelItems : defaultReels.map((item,index)=>({...item,id:`reel-${index+1}`,hidden:false}));
+      if (!Array.isArray(state.users)) state.users = [{id:"current-user",name:state.name,handle:state.handle,points:state.points,hidden:false}];
+      if (!Array.isArray(state.pointEntries)) state.pointEntries = [];
+      state.users=state.users.map((user,index)=>({...user,id:user.id||`user-${index+1}`,hidden:!!user.hidden}));
+      products=products.map((item,index)=>({...item,id:item.id||`product-${index+1}`,hidden:!!item.hidden}));
+      state.listings=(state.listings||[]).map((item,index)=>({...item,id:item.id||`listing-${index+1}`,hidden:!!item.hidden}));
+      reels=reels.map((item,index)=>({...item,id:item.id||`reel-${index+1}`,hidden:!!item.hidden}));
+      state.pointEntries=state.pointEntries.map((item,index)=>({...item,id:item.id||`points-${index+1}`,hidden:!!item.hidden}));
+      state.sales = (state.sales || []).map((sale,index)=>({...sale,id:sale.id||`order-${index+1}`,status:sale.status||"Completed",hidden:!!sale.hidden}));
       function renderReel() {
-        const prioritized = [...reels].sort((first, second) => Number(second.viral) - Number(first.viral));
+        const prioritized = [...reels.filter(item=>!item.hidden)].sort((first, second) => Number(second.viral) - Number(first.viral));
+        if (!prioritized.length) prioritized.push(defaultReels[0]);
         const reel = prioritized[state.activeReel % prioritized.length];
         $("#reelArt").style.backgroundImage = `linear-gradient(180deg,#17140b22,#0002),url("${reel.image}")`;
         $("#reelCreator").textContent = reel.creator; $("#reelHandle").textContent = reel.handle;
@@ -272,8 +301,8 @@
       function renderMarket() {
         const categories = ["All","Fashion","Phones","Accessories","Beauty"];
         $("#marketCategories").innerHTML = categories.map(name => `<button class="category ${state.category===name?"active":""}" data-category="${name}">${name}</button>`).join("");
-        const visible = products.concat(state.listings || []).filter(product => state.category === "All" || product.category === state.category);
-        $("#productGrid").innerHTML = visible.map(product => `<article class="card product"><div class="product-image" role="img" aria-label="${escapeHTML(product.name)} photo" style="background-image:url('${product.image}')"></div><div class="product-info"><h3>${escapeHTML(product.name)}</h3><div><span class="price">${money(product.price)}</span><span class="old-price">${money(product.old)}</span></div><div class="seller">by ${escapeHTML(product.seller)}</div><div class="product-buttons"><button class="gold-button" data-buy="${escapeHTML(product.name)}">Buy now</button><button class="outline-button" data-message="${escapeHTML(product.seller)}" aria-label="Message seller">✉</button></div></div></article>`).join("");
+        const visible = products.concat(state.listings || []).filter(product => !product.hidden && (state.category === "All" || product.category === state.category));
+        $("#productGrid").innerHTML = visible.map(product => `<article class="card product"><div class="product-image" role="img" aria-label="${escapeHTML(product.name)} photo" style="background-image:url('${escapeHTML(product.image)}')"></div><div class="product-info"><h3>${escapeHTML(product.name)}</h3><div><span class="price">${money(product.price)}</span><span class="old-price">${money(product.old)}</span></div><div class="seller">by ${escapeHTML(product.seller)}</div><div class="product-buttons"><button class="gold-button" data-buy="${escapeHTML(product.name)}">Buy now</button><button class="outline-button" data-message="${escapeHTML(product.seller)}" aria-label="Message seller">✉</button></div></div></article>`).join("");
       }
       const plans = [{name:"Basic",price:5000,description:"A clean boost for your next reel.",tag:"START HERE"},{name:"Viral",price:7000,description:"Priority placement and a gold VIRAL badge.",tag:"MOST LOVED"},{name:"Mega",price:15000,description:"Maximum reach for your biggest moment.",tag:"BIG IMPACT"}];
       function renderPlans() {
@@ -386,23 +415,140 @@
         $("#boostForm").addEventListener("submit", event => { event.preventDefault(); state.requests.unshift({id:crypto.randomUUID(),type:"boost",plan:name,amount:plan.price,caption:$("#boostCaption").value.trim(),date:today(),status:"Pending approval"}); save(); closeModal(); toast(`${name} boost request saved.`); go("advertise"); });
       }
       function buyProduct(name) {
-        const product = products.concat(state.listings || []).find(item => item.name === name); if (!product) return;
+        const product = products.concat(state.listings || []).find(item => item.name === name && !item.hidden); if (!product) return;
         const commission = Math.round(product.price * .05), seller = product.price - commission;
         modal("Confirm your order", `<div class="card" style="margin-bottom:12px"><h3>${escapeHTML(product.name)}</h3><p class="small muted" style="margin:5px 0">Seller: ${escapeHTML(product.seller)}</p><div class="price">${money(product.price)}</div></div><div class="notice">At checkout, 5% market commission (${money(commission)}) supports SharpReels; ${money(seller)} goes to the seller. This demo records a sample sale only.</div><button class="gold-button wide" id="confirmPurchase" style="margin-top:14px">Confirm demo purchase</button>`);
-        $("#confirmPurchase").addEventListener("click", () => { state.sales.unshift({product:product.name,amount:product.price,commission,sellerAmount:seller,date:today()}); save(); closeModal(); toast("Demo purchase saved. No payment was charged."); });
+        $("#confirmPurchase").addEventListener("click", () => { state.sales.unshift({id:makeId("order"),product:product.name,amount:product.price,commission,sellerAmount:seller,date:today(),status:"Completed",hidden:false}); save(); closeModal(); toast("Demo purchase saved. No payment was charged."); });
+      }
+      const adminTabs = [["overview","Overview"],["users","Users"],["reels","Reels"],["products","Market"],["orders","Orders"],["points","Points"]];
+      let adminSection = "overview";
+      function makeId(prefix="item") {
+        return `${prefix}-${window.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
+      }
+      function adminItems(section) {
+        if (section==="users") return state.users;
+        if (section==="reels") return reels;
+        if (section==="products") return products.concat(state.listings||[]);
+        if (section==="orders") return state.sales;
+        if (section==="points") return state.pointEntries;
+        return [];
+      }
+      function findAdminItem(section,id) { return adminItems(section).find(item=>item.id===id); }
+      function adminItemText(section,item) {
+        if(section==="users")return [item.name,`${item.handle||""} · ${Number(item.points||0).toLocaleString()} pts`];
+        if(section==="reels")return [item.creator||"Untitled reel",`${item.handle||""} · ${item.caption||""}`];
+        if(section==="products")return [item.name||"Untitled product",`${item.category||"Product"} · ${money(Number(item.price)||0)} · ${item.seller||""}`];
+        if(section==="orders")return [item.product||"Order",`${money(Number(item.amount)||0)} · ${item.status||"Pending"} · ${item.date||""}`];
+        const owner=state.users.find(user=>user.id===item.userId);
+        return [`${Number(item.amount)>0?"+":""}${Number(item.amount)||0} pts · ${owner?.name||"Unknown user"}`,`${item.reason||"Points adjustment"} · ${item.date||""}`];
       }
       function renderAdmin() {
-        const commission = state.sales.reduce((sum,sale)=>sum+sale.commission,0);
-        const adRevenue = state.adWatches * 20;
-        const viralRevenue = state.requests.filter(item=>item.type==="boost"&&item.status==="Approved").reduce((sum,item)=>sum+item.amount,0);
-        const total = commission + adRevenue + viralRevenue;
-        $("#adminAds").textContent=money(adRevenue);$("#adminViral").textContent=money(viralRevenue);$("#adminCommission").textContent=money(commission);$("#adminTotal").textContent=money(total);
-        const items = state.requests.filter(item=>item.status==="Pending approval"||item.status==="Pending");
-        $("#adminRequests").innerHTML = items.length ? items.map(item=>`<div class="request"><div><strong>${item.type==="boost"?`${escapeHTML(item.plan)} boost · ${money(item.amount)}`:`Withdrawal · ${Number(item.amount).toLocaleString()} pts`}</strong><small>${escapeHTML(item.date)} · ${item.type==="boost"?"Boost payment":"Bank request"}${item.number?` · •••• ${escapeHTML(item.number)}`:""}</small></div>${item.type==="boost"?`<button class="subtle-button" data-approve="${escapeHTML(item.id)}" style="padding:8px;font-size:10px">Approve</button>`:'<span class="status">Pending</span>'}</div>`).join("") : '<div class="empty-state card">No pending requests on this device.</div>';
+        const allProducts=products.concat(state.listings||[]);
+        const totals=[
+          ["Users",state.users.length],["Reels",reels.length],["Products",allProducts.length],
+          ["Orders",state.sales.length],["Points",state.users.reduce((sum,user)=>sum+(Number(user.points)||0),0).toLocaleString()]
+        ];
+        $("#adminKpis").innerHTML=totals.map(([label,value])=>`<div class="kpi"><span>Total ${label}</span><strong>${value}</strong></div>`).join("");
+        $("#adminTabs").innerHTML=adminTabs.map(([key,label])=>`<button type="button" role="tab" aria-selected="${adminSection===key}" class="${adminSection===key?"active":""}" data-admin-tab="${key}">${label}</button>`).join("");
+        if(adminSection==="overview"){
+          const commission=state.sales.reduce((sum,sale)=>sum+(Number(sale.commission)||0),0),adRevenue=state.adWatches*20;
+          const viralRevenue=state.requests.filter(item=>item.type==="boost"&&item.status==="Approved").reduce((sum,item)=>sum+item.amount,0);
+          const items=state.requests.filter(item=>item.status==="Pending approval"||item.status==="Pending");
+          $("#adminContent").innerHTML=`<div class="admin-kpis"><div class="kpi"><span>Ad Revenue</span><strong>${money(adRevenue)}</strong></div><div class="kpi"><span>Viral money</span><strong>${money(viralRevenue)}</strong></div><div class="kpi"><span>Market Commission · 5%</span><strong>${money(commission)}</strong></div><div class="kpi"><span>Total owner revenue</span><strong>${money(commission+adRevenue+viralRevenue)}</strong></div></div><div class="notice admin-note">Revenue and requests are simulated locally. This demo does not process payments.</div><div class="section-head"><h2>Pending requests</h2></div><div class="request-list">${items.length?items.map(item=>`<div class="request"><div><strong>${item.type==="boost"?`${escapeHTML(item.plan)} boost · ${money(item.amount)}`:`Withdrawal · ${Number(item.amount).toLocaleString()} pts`}</strong><small>${escapeHTML(item.date)} · ${item.type==="boost"?"Boost payment":"Bank request"}${item.number?` · •••• ${escapeHTML(item.number)}`:""}</small></div>${item.type==="boost"?`<button class="subtle-button" data-approve="${escapeHTML(item.id)}" style="padding:8px;font-size:10px">Approve</button>`:'<span class="status">Pending</span>'}</div>`).join(""):'<div class="empty-state card">No pending requests on this device.</div>'}</div>`;
+          return;
+        }
+        const labels={users:"users",reels:"reels",products:"Market products",orders:"orders",points:"point adjustments"};
+        const items=adminItems(adminSection);
+        $("#adminContent").innerHTML=`<button type="button" class="gold-button wide admin-add" data-admin-add="${adminSection}">＋ Add ${labels[adminSection].replace(/s$/,"")}</button><div class="admin-items">${items.length?items.map(item=>{const [title,detail]=adminItemText(adminSection,item);return `<article class="admin-item"><div class="admin-item-copy"><strong>${escapeHTML(title)}${item.hidden?" · Hidden":""}</strong><small>${escapeHTML(detail)}</small></div><div class="admin-item-actions"><button type="button" class="outline-button" data-admin-edit="${escapeHTML(item.id)}">Edit</button><button type="button" class="subtle-button" data-admin-hide="${escapeHTML(item.id)}">${item.hidden?"Show":"Hide"}</button><button type="button" class="outline-button" data-admin-delete="${escapeHTML(item.id)}">Delete</button></div></article>`;}).join(""):'<div class="empty-state card">Nothing here yet.</div>'}</div>`;
+      }
+      function adminField(label,name,value="",type="text",extra="") {
+        return `<div class="field"><label for="admin-${name}">${label}</label><input id="admin-${name}" name="${name}" type="${type}" value="${escapeHTML(value)}" ${extra}></div>`;
+      }
+      function adminSelect(label,name,options,value="") {
+        return `<div class="field"><label for="admin-${name}">${label}</label><select id="admin-${name}" name="${name}" required>${options.map(([key,text])=>`<option value="${escapeHTML(key)}" ${key===value?"selected":""}>${escapeHTML(text)}</option>`).join("")}</select></div>`;
+      }
+      function openAdminItemForm(section,item=null) {
+        const edit=!!item;
+        let fields="";
+        if(section==="users"){
+          fields=adminField("Name","name",item?.name||"","text",'required maxlength="40"')+adminField("Handle","handle",item?.handle||"@creator","text",'required maxlength="30"')+adminField("Points balance","points",item?.points??0,"number",'required min="0" step="1"');
+        }else if(section==="reels"){
+          fields=adminField("Creator","creator",item?.creator||"","text",'required maxlength="60"')+adminField("Handle","handle",item?.handle||"@creator","text",'required maxlength="40"')+`<div class="field"><label for="admin-caption">Caption</label><textarea id="admin-caption" name="caption" required maxlength="220">${escapeHTML(item?.caption||"")}</textarea></div>`+adminField("Reel image URL","image",item?.image||"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=88","url",'required')+adminField("Creator photo URL","avatar",item?.avatar||"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=120&h=120&q=85","url",'required');
+        }else if(section==="products"){
+          fields=adminField("Product name","name",item?.name||"","text",'required maxlength="80"')+adminSelect("Category","category",["Fashion","Phones","Accessories","Beauty"].map(value=>[value,value]),item?.category||"Fashion")+adminField("Price (₦)","price",item?.price??"","number",'required min="1" step="1"')+adminField("Previous price (₦)","old",item?.old??item?.price??"","number",'required min="0" step="1"')+adminField("Seller","seller",item?.seller||state.name,"text",'required maxlength="60"')+adminField("Product image URL","image",item?.image||"https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=82","url",'required');
+        }else if(section==="orders"){
+          const productNames=products.concat(state.listings||[]).map(product=>product.name);
+          const options=[...new Set(productNames)].map(name=>[name,name]);
+          fields=options.length?adminSelect("Product","product",options,item?.product||options[0][0]):adminField("Product","product",item?.product||"","text",'required')+adminField("Amount (₦)","amount",item?.amount??"","number",'required min="0" step="1"')+adminSelect("Status","status",["Pending","Processing","Completed","Cancelled"].map(value=>[value,value]),item?.status||"Pending")+adminField("Date","date",item?.date||today(),"date",'required');
+          if(options.length)fields+=adminField("Amount (₦)","amount",item?.amount??"","number",'required min="0" step="1"')+adminSelect("Status","status",["Pending","Processing","Completed","Cancelled"].map(value=>[value,value]),item?.status||"Pending")+adminField("Date","date",item?.date||today(),"date",'required');
+        }else{
+          const users=state.users.map(user=>[user.id,user.name]);
+          fields=adminSelect("User","userId",users,item?.userId||users[0]?.[0])+adminField("Points change (negative to subtract)","amount",item?.amount??"","number",'required step="1"')+adminField("Reason","reason",item?.reason||"Owner adjustment","text",'required maxlength="100"');
+        }
+        modal(`${edit?"Edit":"Add"} ${section==="products"?"Market product":section.slice(0,-1)}`,`<form id="adminItemForm">${fields}<button class="gold-button wide" type="submit">Save ${section==="products"?"product":section.slice(0,-1)}</button></form>`);
+        $("#adminItemForm").addEventListener("submit",event=>{
+          event.preventDefault();const data=Object.fromEntries(new FormData(event.currentTarget).entries());
+          if(section==="users"){
+            const points=Number(data.points);if(!Number.isFinite(points)||points<0){toast("Points cannot be negative.");return;}
+            if(item){Object.assign(item,{name:data.name.trim(),handle:data.handle.startsWith("@")?data.handle.trim():"@"+data.handle.trim(),points});}
+            else state.users.push({id:makeId("user"),name:data.name.trim(),handle:data.handle.startsWith("@")?data.handle.trim():"@"+data.handle.trim(),points,hidden:false});
+            const target=item||state.users[state.users.length-1];if(target.id==="current-user"){state.name=target.name;state.handle=target.handle;state.points=points;}
+          }else if(section==="reels"){
+            const next={...(item||{}),id:item?.id||makeId("reel"),creator:data.creator.trim(),handle:data.handle.trim(),caption:data.caption.trim(),image:data.image.trim(),avatar:data.avatar.trim(),viral:item?.viral||false,likes:item?.likes||"0",hidden:item?.hidden||false};
+            if(item)Object.assign(item,next);else reels.unshift(next);
+          }else if(section==="products"){
+            const next={...(item||{}),id:item?.id||makeId("product"),name:data.name.trim(),category:data.category,price:Number(data.price),old:Number(data.old),seller:data.seller.trim(),image:data.image.trim(),hidden:item?.hidden||false};
+            if(item)Object.assign(item,next);else state.listings.unshift(next);
+          }else if(section==="orders"){
+            const next={...(item||{}),id:item?.id||makeId("order"),product:data.product,amount:Number(data.amount),commission:Math.round(Number(data.amount)*.05),sellerAmount:Number(data.amount)-Math.round(Number(data.amount)*.05),status:data.status,date:data.date,hidden:item?.hidden||false};
+            if(item)Object.assign(item,next);else state.sales.unshift(next);
+          }else{
+            const amount=Number(data.amount),userId=data.userId,previous=item?Number(item.amount):0,previousUserId=item?.userId;
+            const changes=[...(item?[{userId:previousUserId,amount:-previous}]:[]),{userId,amount}];
+            if(changes.some(change=>{const user=state.users.find(candidate=>candidate.id===change.userId);return !user||Number(user.points||0)+change.amount<0;})){toast("That change would make a points balance negative.");return;}
+            changes.forEach(change=>{const user=state.users.find(candidate=>candidate.id===change.userId);user.points=(Number(user.points)||0)+change.amount;if(user.id==="current-user")state.points=user.points;});
+            const next={...(item||{}),id:item?.id||makeId("points"),userId,amount,reason:data.reason.trim(),date:item?.date||today(),hidden:item?.hidden||false};
+            if(item)Object.assign(item,next);else state.pointEntries.unshift(next);
+          }
+          save();closeModal();toast(`${section==="products"?"Product":section.slice(0,-1)} saved.`);renderAdmin();
+        });
+      }
+      const ADMIN_CREDENTIALS_KEY="sharpreels.admin.credentials";
+      async function hashAdminPassword(password,salt) {
+        if(!crypto.subtle)throw new Error("Secure password hashing is unavailable in this browser context.");
+        const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+        const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(atob(salt),char=>char.charCodeAt(0)),iterations:210000,hash:"SHA-256"},key,256);
+        return [...new Uint8Array(bits)].map(byte=>byte.toString(16).padStart(2,"0")).join("");
+      }
+      function openAdminLogin() {
+        let credentials;
+        try{credentials=localStorage.getItem(ADMIN_CREDENTIALS_KEY);}catch(error){console.error("Could not read local admin credentials.",error);toast("Could not read admin settings on this device.");return;}
+        const setup=!credentials;
+        const heading=setup?"Create owner admin login":"Admin login";
+        const note=setup?"Create the first admin username and password for this browser.":"Sign in with the admin login saved on this device.";
+        modal(heading,`<p class="muted small">${note}</p><form id="adminLoginForm"><div class="field"><label for="admin-username">Admin username</label><input id="admin-username" name="username" required minlength="3" maxlength="32" autocomplete="username" pattern="[A-Za-z0-9._-]+"></div><div class="field"><label for="admin-password">Password</label><input id="admin-password" name="password" type="password" required minlength="10" autocomplete="${setup?"new-password":"current-password"}"></div>${setup?'<div class="field"><label for="admin-confirm">Confirm password</label><input id="admin-confirm" name="confirm" type="password" required minlength="10" autocomplete="new-password"></div>':""}<button class="gold-button wide" type="submit">${setup?"Create admin login":"Login"}</button></form>`);
+        $("#adminLoginForm").addEventListener("submit",async event=>{
+          event.preventDefault();const values=Object.fromEntries(new FormData(event.currentTarget).entries()),username=values.username.trim().toLowerCase(),password=values.password;
+          if(setup&&password!==values.confirm){toast("Passwords do not match.");return;}
+          try{
+            if(setup){
+              const salt=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+              const hash=await hashAdminPassword(password,salt);
+              localStorage.setItem(ADMIN_CREDENTIALS_KEY,JSON.stringify({username,salt,hash}));
+            }else{
+              const saved=JSON.parse(credentials);
+              if(username!==saved.username||await hashAdminPassword(password,saved.salt)!==saved.hash){toast("Admin username or password is incorrect.");return;}
+            }
+            sessionStorage.setItem("sharpreels.admin.session","active");closeModal();go("admin");toast(setup?"Admin login created on this device.":"Admin login successful.");
+          }catch(error){console.error("Could not set up or verify the local admin login.",error);toast("Admin login could not be saved or verified.");}
+        });
+      }
+      function logoutAdmin() {
+        sessionStorage.removeItem("sharpreels.admin.session");$("#adminLoginButton").classList.add("admin-hide");go("profile");toast("Admin logged out.");
       }
       function createPost() {
         modal("Create a reel", `<form id="postForm"><div class="field"><label for="postCaption">Your caption</label><textarea id="postCaption" required maxlength="220" placeholder="What are you sharing with the world?"></textarea></div><button type="button" class="subtle-button wide" data-ai-draft="caption">✦ Write with AI</button><button class="gold-button wide" type="submit" style="margin-top:10px">Post reel</button></form>`);
-        $("#postForm").addEventListener("submit", event=>{event.preventDefault();const caption=$("#postCaption").value.trim();if(!caption)return;reels.unshift({creator:state.name,handle:state.handle,caption,image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=88",avatar:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=120&h=120&q=85",viral:false,likes:"0"});state.activeReel=0;state.reels++;save();closeModal();go("home");toast("Your reel is live in this demo.");});
+        $("#postForm").addEventListener("submit", event=>{event.preventDefault();const caption=$("#postCaption").value.trim();if(!caption)return;reels.unshift({id:makeId("reel"),creator:state.name,handle:state.handle,caption,image:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=88",avatar:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=120&h=120&q=85",viral:false,likes:"0",hidden:false});state.activeReel=0;state.reels++;save();closeModal();go("home");toast("Your reel is live in this demo.");});
         $("[data-ai-draft]").addEventListener("click",()=>{const input=$("#postCaption");input.value=aiDraft("caption",input.value);});
       }
       function aiDraft(type, prompt) {
@@ -424,15 +570,38 @@
         else if (window.matchMedia("(display-mode: standalone)").matches) toast("SharpReels is already installed.");
         else toast("In Chrome, use ⋮ menu → Install app / Add to Home screen.");
       }
-      let logoTapCount=0, logoTapTimer;
-      $("#brandButton").addEventListener("click",()=>{logoTapCount++;clearTimeout(logoTapTimer);logoTapTimer=setTimeout(()=>logoTapCount=0,1600);if(logoTapCount>=5){logoTapCount=0;const code=prompt("Owner access code");if(code==="sharpowner"){go("admin");toast("Owner demo view opened.");}else if(code!==null)toast("Access code not recognised.");}else go("home");});
+      let profileTapCount=0,profileTapTimer;
+      $("#brandButton").addEventListener("click",()=>go("home"));
+      $("#profileName").addEventListener("click",()=>{
+        profileTapCount++;clearTimeout(profileTapTimer);profileTapTimer=setTimeout(()=>profileTapCount=0,1500);
+        if(profileTapCount>=5){profileTapCount=0;$("#adminLoginButton").classList.remove("admin-hide");toast("Admin login revealed in Profile.");}
+      });
+      $("#adminLoginButton").addEventListener("click",()=>{
+        if(sessionStorage.getItem("sharpreels.admin.session")==="active")go("admin");
+        else openAdminLogin();
+      });
       document.addEventListener("click",event=>{
         const nav=event.target.closest("[data-nav]");if(nav){go(nav.dataset.nav);return;}
         const category=event.target.closest("[data-category]");if(category){state.category=category.dataset.category;save();return;}
+        const adminTab=event.target.closest("[data-admin-tab]");if(adminTab){adminSection=adminTab.dataset.adminTab;renderAdmin();return;}
+        const adminAdd=event.target.closest("[data-admin-add]");if(adminAdd){openAdminItemForm(adminAdd.dataset.adminAdd);return;}
+        const adminEdit=event.target.closest("[data-admin-edit]");if(adminEdit){openAdminItemForm(adminSection,findAdminItem(adminSection,adminEdit.dataset.adminEdit));return;}
+        const adminHide=event.target.closest("[data-admin-hide]");if(adminHide){const item=findAdminItem(adminSection,adminHide.dataset.adminHide);if(item){item.hidden=!item.hidden;save();renderAdmin();toast(item.hidden?"Item hidden.":"Item shown.");}return;}
+        const adminDelete=event.target.closest("[data-admin-delete]");if(adminDelete){
+          const item=findAdminItem(adminSection,adminDelete.dataset.adminDelete);if(!item)return;
+          if(!confirm("Delete this item permanently from this device?"))return;
+          if(adminSection==="points"){
+            const user=state.users.find(candidate=>candidate.id===item.userId);
+            if(user&&(Number(user.points)||0)-Number(item.amount||0)<0){toast("This point record cannot be deleted because the balance would become negative.");return;}
+            if(user){user.points=(Number(user.points)||0)-Number(item.amount||0);if(user.id==="current-user")state.points=user.points;}
+          }
+          const source=adminSection==="products"&&state.listings.some(candidate=>candidate.id===item.id)?state.listings:adminItems(adminSection);
+          source.splice(source.indexOf(item),1);save();renderAdmin();toast("Item deleted.");return;
+        }
         const buy=event.target.closest("[data-buy]");if(buy){buyProduct(buy.dataset.buy);return;}
         const message=event.target.closest("[data-message]");if(message){modal(`Message ${message.dataset.message}`,`<div class="notice">Seller messages are not connected in this demo. You can contact ${escapeHTML(message.dataset.message)} when messaging is enabled.</div><div class="field"><label for="sellerMessage">Your message</label><textarea id="sellerMessage" placeholder="Hi, is this item available?"></textarea></div><button class="gold-button wide" id="sendMessage">Save message draft</button>`);$("#sendMessage").addEventListener("click",()=>{if(!$("#sellerMessage").value.trim()){toast("Write a message first.");return;}closeModal();toast("Message draft saved on this device.");});return;}
         const boost=event.target.closest("[data-boost]");if(boost){requestBoost(boost.dataset.boost);return;}
-        const approve=event.target.closest("[data-approve]");if(approve){const request=state.requests.find(item=>item.id===approve.dataset.approve);if(request){request.status="Approved";request.approvedDate=today();if(request.plan==="Viral"){reels.unshift({...reels[0],creator:"Promoted creator",caption:request.caption||"A featured creator on SharpReels.",viral:true});state.activeReel=0;}save();toast("Boost approved for this local demo.");}return;}
+        const approve=event.target.closest("[data-approve]");if(approve){const request=state.requests.find(item=>item.id===approve.dataset.approve);if(request){request.status="Approved";request.approvedDate=today();if(request.plan==="Viral"){reels.unshift({...reels[0],id:makeId("reel"),creator:"Promoted creator",caption:request.caption||"A featured creator on SharpReels.",viral:true,hidden:false});state.activeReel=0;}save();toast("Boost approved for this local demo.");}return;}
         const action=event.target.closest("[data-action]");if(!action)return;
         switch(action.dataset.action){
           case "watch-ad":modal("Watch an ad",'<div class="notice">This demo simulates an ad view. No third-party ad is loaded; the owner revenue entry is a sample ₦20 and you earn 5 points.</div><div style="height:110px;display:grid;place-items:center;color:var(--gold);font-size:34px">▶</div><button class="gold-button wide" id="completeAd">Complete demo ad · +5 points</button>');$("#completeAd").addEventListener("click",()=>{state.adWatches++;state.points+=5;save();closeModal();toast("+5 points added");});break;
@@ -446,7 +615,7 @@
               $("#listingAI").addEventListener("click",()=>{$("#listingForm [name=description]").value=aiDraft("product",$("#listingForm [name=name]").value||"your product");});
               $("#listingForm").addEventListener("submit",ev=>{
                 ev.preventDefault();const data=new FormData(ev.currentTarget),amount=Number(data.get("price"));if(!amount)return;const fee=Math.round(amount*.05);
-                state.listings.unshift({name:String(data.get("name")).trim(),category:"Fashion",price:amount,old:amount,seller:state.name,description:String(data.get("description")).trim(),image:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=82"});save();closeModal();
+                state.listings.unshift({id:makeId("listing"),name:String(data.get("name")).trim(),category:"Fashion",price:amount,old:amount,seller:state.name,description:String(data.get("description")).trim(),image:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=82",hidden:false});save();closeModal();
                 modal("Listing saved",`<div class="notice">“${escapeHTML(data.get("name"))}” has been saved locally.<br>Sale price: ${money(amount)}<br>SharpReels 5% commission: ${money(fee)}<br>Seller payout: ${money(amount-fee)}</div><button class="gold-button wide" style="margin-top:13px" id="finishListing">Done</button>`);
                 $("#finishListing").addEventListener("click",closeModal);
               });
@@ -458,8 +627,8 @@
           case "my-reels":modal("My Reels",`<div class="notice">You have ${state.reels} reels in your creator space.</div><button class="gold-button wide" style="margin-top:12px" id="newReel">＋ Create a reel</button>`);$("#newReel").addEventListener("click",createPost);break;
           case "share":if(navigator.share)navigator.share({title:"SharpReels",text:"Watch this on SharpReels!"}).catch(()=>{});else{navigator.clipboard?.writeText(location.href).then(()=>toast("Link copied."),()=>toast("Share SharpReels with a friend."));}break;
           case "comment":modal("Comments",'<div class="empty-state card">Be the first to leave a little love.</div><div class="chat-form"><input id="commentInput" placeholder="Write a comment..."><button class="gold-button" id="sendComment">Send</button></div>');$("#sendComment").addEventListener("click",()=>{const text=$("#commentInput").value.trim();if(text){closeModal();toast("Comment saved locally.");}else toast("Write a comment first.");});break;
-          case "reel-menu":modal("Reel options",'<button class="menu-row wide" id="nextReel"><span class="coin">↻</span><span>Next reel</span><span class="chev">›</span></button><button class="menu-row wide" id="reportReel" style="margin-top:8px"><span class="coin">!</span><span>Report reel</span><span class="chev">›</span></button>');$("#nextReel").addEventListener("click",()=>{state.activeReel=(state.activeReel+1)%reels.length;save();closeModal();});$("#reportReel").addEventListener("click",()=>{closeModal();toast("Report noted on this device.");});break;
-          case "leave-admin":go("home");break;
+          case "reel-menu":modal("Reel options",'<button class="menu-row wide" id="nextReel"><span class="coin">↻</span><span>Next reel</span><span class="chev">›</span></button><button class="menu-row wide" id="reportReel" style="margin-top:8px"><span class="coin">!</span><span>Report reel</span><span class="chev">›</span></button>');$("#nextReel").addEventListener("click",()=>{state.activeReel=reels.length?(state.activeReel+1)%reels.length:0;save();closeModal();});$("#reportReel").addEventListener("click",()=>{closeModal();toast("Report noted on this device.");});break;
+          case "admin-logout":logoutAdmin();break;
           default:break;
         }
       });
@@ -471,7 +640,7 @@
       $("#notificationsButton").addEventListener("click",()=>modal("Notifications",state.notifications.length?`<div class="request-list">${state.notifications.slice(0,15).map(item=>`<div class="request"><div><strong>${escapeHTML(item.text)}</strong><small>${escapeHTML(item.date)}</small></div></div>`).join("")}</div>`:'<div class="empty-state card">All caught up. New points and updates will appear here.</div>'));
       $("#closeModal").addEventListener("click",closeModal);
       $("#modalBackdrop").addEventListener("click",event=>{if(event.target===$("#modalBackdrop"))closeModal();});
-      document.addEventListener("keydown",event=>{if(event.key==="Escape")closeModal();if(event.key==="ArrowDown"&&$("#page-home").classList.contains("active")){state.activeReel=(state.activeReel+1)%reels.length;save();}});
+      document.addEventListener("keydown",event=>{if(event.key==="Escape")closeModal();if(event.key==="ArrowDown"&&$("#page-home").classList.contains("active")){state.activeReel=reels.length?(state.activeReel+1)%reels.length:0;save();}});
       window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();window.deferredInstallPrompt=event;});
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./service-worker.js", {scope:"./"})
